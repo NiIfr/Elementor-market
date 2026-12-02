@@ -49,28 +49,68 @@ class Purchases {
 			}
 		}
 
+		$license_count = 0;
+		if ( class_exists( 'EM\\LicenseBridge\\Bridge' ) ) {
+			$license_count = count( \EM\LicenseBridge\Bridge::provider()->get_user_licenses( $user_id ) );
+		}
+
 		ob_start();
 		?>
-		<div class="em-panel em-my-downloads">
-			<h2><?php esc_html_e( 'دانلودهای من', 'em-digital' ); ?></h2>
-			<?php if ( empty( $items ) ) : ?>
-				<p><?php esc_html_e( 'خریدی ثبت نشده است.', 'em-digital' ); ?></p>
-			<?php else : ?>
-				<ul>
+		<div class="em-dash-layout em-my-downloads">
+			<div class="em-dash-head">
+				<h2><?php esc_html_e( 'دانلودها و لایسنس‌های من', 'em-digital' ); ?></h2>
+				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' ) ); ?>"><?php esc_html_e( 'بازگشت به فروشگاه', 'em-digital' ); ?></a>
+			</div>
+
+			<div class="em-stat-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+				<div class="em-stat-card">
+					<span class="label"><?php esc_html_e( 'محصولات خریداری‌شده', 'em-digital' ); ?></span>
+					<span class="value"><?php echo esc_html( (string) count( $items ) ); ?></span>
+				</div>
+				<div class="em-stat-card">
+					<span class="label"><?php esc_html_e( 'لایسنس‌ها', 'em-digital' ); ?></span>
+					<span class="value"><?php echo esc_html( (string) $license_count ); ?></span>
+				</div>
+				<div class="em-stat-card">
+					<span class="label"><?php esc_html_e( 'پشتیبانی', 'em-digital' ); ?></span>
+					<span class="value"><a href="<?php echo esc_url( home_url( '/support/' ) ); ?>"><?php esc_html_e( 'تیکت', 'em-digital' ); ?></a></span>
+				</div>
+			</div>
+
+			<div class="em-panel">
+				<?php if ( empty( $items ) ) : ?>
+					<p><?php esc_html_e( 'خریدی ثبت نشده است.', 'em-digital' ); ?></p>
+				<?php else : ?>
 					<?php foreach ( $items as $row ) :
 						$ver = Versions::current( $row['product_id'] );
 						?>
-						<li style="margin-bottom:10px;">
-							<strong><?php echo esc_html( $row['title'] ); ?></strong>
-							<?php if ( $ver ) : ?>
-								— <?php printf( esc_html__( 'نسخه %s', 'em-digital' ), esc_html( $ver->version ) ); ?>
-							<?php endif; ?>
-							<br/>
-							<a class="em-btn em-btn-primary" href="<?php echo esc_url( SecureDownload::url( $row['product_id'] ) ); ?>"><?php esc_html_e( 'دانلود', 'em-digital' ); ?></a>
-						</li>
+						<div class="em-list-row" style="align-items:flex-start;">
+							<div>
+								<strong><?php echo esc_html( $row['title'] ); ?></strong>
+								<div style="color:var(--em-muted);font-size:.86rem;margin:4px 0 8px;">
+									<?php
+									if ( $ver ) {
+										printf( esc_html__( 'نسخه %s', 'em-digital' ), esc_html( $ver->version ) );
+									} else {
+										esc_html_e( 'آماده دانلود', 'em-digital' );
+									}
+									?>
+								</div>
+								<div style="display:flex;gap:8px;flex-wrap:wrap;">
+									<a class="em-btn em-btn-primary" href="<?php echo esc_url( SecureDownload::url( $row['product_id'] ) ); ?>"><?php esc_html_e( 'دانلود فایل نصب', 'em-digital' ); ?></a>
+									<a class="em-btn em-btn-ghost" href="<?php echo esc_url( add_query_arg( array( 'product_id' => $row['product_id'] ), home_url( '/support/' ) ) ); ?>"><?php esc_html_e( 'تیکت به طراح', 'em-digital' ); ?></a>
+								</div>
+							</div>
+						</div>
 					<?php endforeach; ?>
-				</ul>
-			<?php endif; ?>
+				<?php endif; ?>
+			</div>
+
+			<div class="em-panel" style="background:linear-gradient(160deg,#17171b,#2a151d);color:#fff;border:0;">
+				<h3 style="margin-top:0;color:var(--em-accent-soft);"><?php esc_html_e( 'طراح المنتور هستید؟', 'em-digital' ); ?></h3>
+				<p style="opacity:.8;"><?php esc_html_e( 'با ثبت‌نام فروشنده، قالب و کیت‌هایتان را بفروشید و تسویه دوره‌ای بگیرید.', 'em-digital' ); ?></p>
+				<a class="em-btn em-btn-primary" href="<?php echo esc_url( home_url( '/become-vendor/' ) ); ?>"><?php esc_html_e( 'ثبت‌نام فروشنده', 'em-digital' ); ?></a>
+			</div>
 		</div>
 		<?php
 		return ob_get_clean();

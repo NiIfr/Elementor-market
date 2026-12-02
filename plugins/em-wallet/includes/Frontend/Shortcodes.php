@@ -31,9 +31,12 @@ class Shortcodes {
 			echo '<div class="em-notice is-' . esc_attr( $type ) . '">' . esc_html( rawurldecode( wp_unslash( $_GET['em_notice'] ) ) ) . '</div>';
 		}
 		?>
-		<div class="em-wallet">
+		<div class="em-wallet em-dash-layout">
+			<div class="em-dash-head">
+				<h2><?php esc_html_e( 'کیف پول و تسویه', 'em-wallet' ); ?></h2>
+				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/vendor-dashboard/' ) ); ?>"><?php esc_html_e( 'بازگشت به داشبورد', 'em-wallet' ); ?></a>
+			</div>
 			<div class="em-panel">
-				<h2><?php esc_html_e( 'کیف پول', 'em-wallet' ); ?></h2>
 				<p><?php printf( esc_html__( 'قابل برداشت: %s', 'em-wallet' ), esc_html( Helpers::money( $wallet->available ) ) ); ?></p>
 				<p><?php printf( esc_html__( 'در حال نگه‌داشت: %s', 'em-wallet' ), esc_html( Helpers::money( $wallet->pending ) ) ); ?></p>
 				<p class="description">

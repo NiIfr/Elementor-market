@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EM_THEME_VERSION', '1.0.0' );
+define( 'EM_THEME_VERSION', '1.1.0' );
 define( 'EM_THEME_DIR', get_template_directory() );
 define( 'EM_THEME_URI', get_template_directory_uri() );
 
