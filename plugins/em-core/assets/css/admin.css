@@ -1,0 +1,46 @@
+.em-admin-wrap .em-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 16px;
+	margin: 20px 0 28px;
+}
+
+.em-admin-wrap .em-stat-card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	padding: 16px 18px;
+}
+
+.em-admin-wrap .em-stat-label {
+	display: block;
+	color: #646970;
+	font-size: 12px;
+	margin-bottom: 8px;
+}
+
+.em-admin-wrap .em-stat-value {
+	font-size: 22px;
+	line-height: 1.2;
+}
+
+.em-admin-wrap .em-admin-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.em-admin-wrap .em-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 12px;
+	background: #f0f0f1;
+}
+
+.em-admin-wrap .em-badge.is-pending { background: #fcf0e3; color: #9a6700; }
+.em-admin-wrap .em-badge.is-approved,
+.em-admin-wrap .em-badge.is-completed,
+.em-admin-wrap .em-badge.is-active { background: #edfaef; color: #007017; }
+.em-admin-wrap .em-badge.is-rejected,
+.em-admin-wrap .em-badge.is-cancelled { background: #fcf0f1; color: #b32d2e; }
