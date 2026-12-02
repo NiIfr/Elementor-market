@@ -31,15 +31,28 @@ class Shortcodes {
 			echo '<div class="em-notice is-' . esc_attr( $type ) . '">' . esc_html( rawurldecode( wp_unslash( $_GET['em_notice'] ) ) ) . '</div>';
 		}
 		?>
-		<div class="em-wallet em-dash-layout">
-			<div class="em-dash-head">
-				<h2><?php esc_html_e( 'کیف پول و تسویه', 'em-wallet' ); ?></h2>
-				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/vendor-dashboard/' ) ); ?>"><?php esc_html_e( 'بازگشت به داشبورد', 'em-wallet' ); ?></a>
+		<div class="em-wallet em-dash-layout em-vendor-panel">
+			<header class="em-dash-head">
+				<div>
+					<p class="em-dash-kicker"><?php esc_html_e( 'فروشنده', 'em-wallet' ); ?></p>
+					<h1><?php esc_html_e( 'درخواست تسویه حساب', 'em-wallet' ); ?></h1>
+					<p class="em-dash-lead"><?php esc_html_e( 'موجودی قابل برداشت را ببینید و درخواست تسویه ثبت کنید.', 'em-wallet' ); ?></p>
+				</div>
+				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/vendor-dashboard/' ) ); ?>"><?php esc_html_e( 'بازگشت به پنل فروشنده', 'em-wallet' ); ?></a>
+			</header>
+
+			<div class="em-panel em-wallet-balance">
+				<div>
+					<span class="label"><?php esc_html_e( 'موجودی قابل برداشت فعلی', 'em-wallet' ); ?></span>
+					<p class="em-wallet-balance__amount"><?php echo esc_html( Helpers::money( $wallet->available ) ); ?></p>
+					<p class="em-wallet-balance__pending"><?php printf( esc_html__( 'در حال نگه‌داشت: %s', 'em-wallet' ), esc_html( Helpers::money( $wallet->pending ) ) ); ?></p>
+				</div>
+				<span class="em-status is-published"><?php esc_html_e( 'آماده درخواست', 'em-wallet' ); ?></span>
 			</div>
+
 			<div class="em-panel">
-				<p><?php printf( esc_html__( 'قابل برداشت: %s', 'em-wallet' ), esc_html( Helpers::money( $wallet->available ) ) ); ?></p>
-				<p><?php printf( esc_html__( 'در حال نگه‌داشت: %s', 'em-wallet' ), esc_html( Helpers::money( $wallet->pending ) ) ); ?></p>
-				<p class="description">
+				<h2 class="em-panel__title"><?php esc_html_e( 'ثبت درخواست تسویه جدید', 'em-wallet' ); ?></h2>
+				<p class="em-panel__lead">
 					<?php
 					printf(
 						esc_html__( 'حداقل تسویه: %1$s | فاصله بین درخواست‌ها: %2$s روز', 'em-wallet' ),
@@ -51,19 +64,19 @@ class Shortcodes {
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<input type="hidden" name="action" value="em_request_payout" />
 					<?php wp_nonce_field( 'em_request_payout' ); ?>
-					<button type="submit" class="em-btn em-btn-primary"><?php esc_html_e( 'درخواست تسویه کل موجودی قابل برداشت', 'em-wallet' ); ?></button>
+					<button type="submit" class="em-btn em-btn-primary em-btn-block"><?php esc_html_e( 'ثبت درخواست تسویه کل موجودی قابل برداشت', 'em-wallet' ); ?></button>
 				</form>
 			</div>
 
 			<div class="em-panel">
-				<h3><?php esc_html_e( 'تراکنش‌ها', 'em-wallet' ); ?></h3>
-				<table class="em-table" style="width:100%;border-collapse:collapse;">
+				<h2 class="em-panel__title"><?php esc_html_e( 'تراکنش‌ها', 'em-wallet' ); ?></h2>
+				<table class="em-table">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( 'نوع', 'em-wallet' ); ?></th>
-							<th><?php esc_html_e( 'مبلغ', 'em-wallet' ); ?></th>
-							<th><?php esc_html_e( 'وضعیت', 'em-wallet' ); ?></th>
-							<th><?php esc_html_e( 'زمان', 'em-wallet' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'نوع', 'em-wallet' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'مبلغ', 'em-wallet' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'وضعیت', 'em-wallet' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'زمان', 'em-wallet' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -71,10 +84,10 @@ class Shortcodes {
 						<tr><td colspan="4"><?php esc_html_e( 'تراکنشی نیست.', 'em-wallet' ); ?></td></tr>
 					<?php else : foreach ( $txs as $tx ) : ?>
 						<tr>
-							<td><?php echo esc_html( $tx->type ); ?></td>
-							<td><?php echo esc_html( Helpers::money( $tx->amount ) ); ?></td>
-							<td><?php echo esc_html( $tx->status ); ?></td>
-							<td><?php echo esc_html( $tx->created_at ); ?></td>
+							<td data-label="<?php esc_attr_e( 'نوع', 'em-wallet' ); ?>"><?php echo esc_html( $tx->type ); ?></td>
+							<td data-label="<?php esc_attr_e( 'مبلغ', 'em-wallet' ); ?>"><?php echo esc_html( Helpers::money( $tx->amount ) ); ?></td>
+							<td data-label="<?php esc_attr_e( 'وضعیت', 'em-wallet' ); ?>"><?php echo esc_html( $tx->status ); ?></td>
+							<td data-label="<?php esc_attr_e( 'زمان', 'em-wallet' ); ?>"><?php echo esc_html( $tx->created_at ); ?></td>
 						</tr>
 					<?php endforeach; endif; ?>
 					</tbody>
