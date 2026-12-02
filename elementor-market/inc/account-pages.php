@@ -62,21 +62,4 @@ function em_theme_create_pages() {
 	flush_rewrite_rules();
 }
 
-/**
- * Filter shop catalog by Elementor Market product type.
- */
-add_action( 'woocommerce_product_query', static function ( $q ) {
-	if ( is_admin() || ! isset( $_GET['em_type'] ) ) {
-		return;
-	}
-	$type = sanitize_key( wp_unslash( $_GET['em_type'] ) );
-	if ( ! $type ) {
-		return;
-	}
-	$meta_query = (array) $q->get( 'meta_query' );
-	$meta_query[] = array(
-		'key'   => '_em_product_type',
-		'value' => $type,
-	);
-	$q->set( 'meta_query', $meta_query );
-} );
+/* Catalog filters (em_type / em_price / em_sort) live in inc/woocommerce.php */

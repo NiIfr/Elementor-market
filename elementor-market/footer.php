@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+$panel = em_is_panel_layout();
 ?>
 		</main>
 
@@ -31,8 +32,13 @@ defined( 'ABSPATH' ) || exit;
 				<span>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Elementor Market — Weblabs</span>
 			</div>
 		</footer>
-	</div>
-</div>
+
+<?php if ( $panel ) : ?>
+	</div><!-- .em-main-col -->
+</div><!-- .em-app -->
+<?php else : ?>
+</div><!-- .em-store -->
+<?php endif; ?>
 <?php wp_footer(); ?>
 </body>
 </html>
