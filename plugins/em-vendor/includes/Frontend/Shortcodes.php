@@ -44,35 +44,57 @@ class Shortcodes {
 			echo '</div>';
 		}
 		?>
-		<form class="em-panel em-become-vendor" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="em_submit_vendor_application" />
-			<?php wp_nonce_field( 'em_submit_vendor_application' ); ?>
-			<div class="em-form-row">
-				<label><?php esc_html_e( 'نام فروشگاه', 'em-vendor' ); ?></label>
-				<input type="text" name="shop_name" required />
+		<div class="em-auth-wrap" style="min-height:auto;padding:0;">
+		<div class="em-auth-card">
+			<form class="em-auth-form em-become-vendor" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<div class="em-auth-tabs">
+					<a href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php esc_html_e( 'ثبت‌نام خریدار', 'em-vendor' ); ?></a>
+					<a class="is-active" href="#"><?php esc_html_e( 'ثبت‌نام فروشنده / طراح', 'em-vendor' ); ?></a>
+				</div>
+				<input type="hidden" name="action" value="em_submit_vendor_application" />
+				<?php wp_nonce_field( 'em_submit_vendor_application' ); ?>
+				<div class="em-form-row">
+					<label><?php esc_html_e( 'نام فروشگاه', 'em-vendor' ); ?></label>
+					<input type="text" name="shop_name" required />
+				</div>
+				<div class="em-form-grid-2">
+					<div class="em-form-row">
+						<label><?php esc_html_e( 'نامک فروشگاه', 'em-vendor' ); ?></label>
+						<input type="text" name="shop_slug" placeholder="my-shop" />
+					</div>
+					<div class="em-form-row">
+						<label><?php esc_html_e( 'موبایل', 'em-vendor' ); ?></label>
+						<input type="text" name="phone" required />
+					</div>
+				</div>
+				<div class="em-form-row">
+					<label><?php esc_html_e( 'توضیحات', 'em-vendor' ); ?></label>
+					<textarea name="description" rows="4"></textarea>
+				</div>
+				<div class="em-form-grid-2">
+					<div class="em-form-row">
+						<label><?php esc_html_e( 'شبا', 'em-vendor' ); ?></label>
+						<input type="text" name="sheba" placeholder="IR..." />
+					</div>
+					<div class="em-form-row">
+						<label><?php esc_html_e( 'کد ملی (اختیاری)', 'em-vendor' ); ?></label>
+						<input type="text" name="national_id" />
+					</div>
+				</div>
+				<button type="submit" class="em-btn em-btn-primary" style="width:100%;"><?php esc_html_e( 'ارسال درخواست فروشندگی', 'em-vendor' ); ?></button>
+			</form>
+			<div class="em-auth-brand">
+				<div>
+					<h2 style="margin:0 0 12px;font-size:1.5rem;"><?php esc_html_e( 'فروش در المنتور مارکت', 'em-vendor' ); ?></h2>
+					<p style="opacity:.8;"><?php esc_html_e( 'پس از تأیید مدیر، محصول ثبت کنید، فروش به کیف پول واریز می‌شود و تسویه دوره‌ای بگیرید.', 'em-vendor' ); ?></p>
+				</div>
+				<div class="em-seller-cta">
+					<h3><?php esc_html_e( 'ویژه فروشندگان', 'em-vendor' ); ?></h3>
+					<p><?php esc_html_e( 'سهم ۸۰٪ · آمار لحظه‌ای · تسویه با کد تراکنش', 'em-vendor' ); ?></p>
+				</div>
 			</div>
-			<div class="em-form-row">
-				<label><?php esc_html_e( 'نامک فروشگاه', 'em-vendor' ); ?></label>
-				<input type="text" name="shop_slug" placeholder="my-shop" />
-			</div>
-			<div class="em-form-row">
-				<label><?php esc_html_e( 'توضیحات', 'em-vendor' ); ?></label>
-				<textarea name="description" rows="4"></textarea>
-			</div>
-			<div class="em-form-row">
-				<label><?php esc_html_e( 'موبایل', 'em-vendor' ); ?></label>
-				<input type="text" name="phone" required />
-			</div>
-			<div class="em-form-row">
-				<label><?php esc_html_e( 'شبا', 'em-vendor' ); ?></label>
-				<input type="text" name="sheba" placeholder="IR..." />
-			</div>
-			<div class="em-form-row">
-				<label><?php esc_html_e( 'کد ملی (اختیاری)', 'em-vendor' ); ?></label>
-				<input type="text" name="national_id" />
-			</div>
-			<button type="submit" class="em-btn em-btn-primary"><?php esc_html_e( 'ارسال درخواست', 'em-vendor' ); ?></button>
-		</form>
+		</div>
+		</div>
 		<?php
 		return ob_get_clean();
 	}

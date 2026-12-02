@@ -2,15 +2,11 @@
   'use strict';
 
   document.addEventListener('DOMContentLoaded', function () {
-    var header = document.querySelector('.em-site-header');
-    if (!header) return;
+    var topbar = document.querySelector('.em-topbar');
+    if (!topbar) return;
 
     var onScroll = function () {
-      if (window.scrollY > 8) {
-        header.classList.add('is-scrolled');
-      } else {
-        header.classList.remove('is-scrolled');
-      }
+      topbar.classList.toggle('is-scrolled', window.scrollY > 8);
     };
 
     onScroll();

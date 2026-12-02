@@ -32,23 +32,51 @@ function em_theme_create_pages() {
 			'title'   => 'لایسنس‌های من',
 			'content' => '[em_my_licenses]',
 		),
+		'register'          => array(
+			'title'   => 'ثبت‌نام',
+			'content' => '',
+			'template'=> 'page-templates/template-auth.php',
+		),
 	);
 
 	foreach ( $pages as $slug => $page ) {
 		$existing = get_page_by_path( $slug );
 		if ( $existing ) {
-			continue;
+			$page_id = $existing->ID;
+		} else {
+			$page_id = wp_insert_post(
+				array(
+					'post_title'   => $page['title'],
+					'post_name'    => $slug,
+					'post_content' => $page['content'],
+					'post_status'  => 'publish',
+					'post_type'    => 'page',
+				)
+			);
 		}
-		wp_insert_post(
-			array(
-				'post_title'   => $page['title'],
-				'post_name'    => $slug,
-				'post_content' => $page['content'],
-				'post_status'  => 'publish',
-				'post_type'    => 'page',
-			)
-		);
+		if ( ! is_wp_error( $page_id ) && ! empty( $page['template'] ) ) {
+			update_post_meta( $page_id, '_wp_page_template', $page['template'] );
+		}
 	}
 
 	flush_rewrite_rules();
 }
+
+/**
+ * Filter shop catalog by Elementor Market product type.
+ */
+add_action( 'woocommerce_product_query', static function ( $q ) {
+	if ( is_admin() || ! isset( $_GET['em_type'] ) ) {
+		return;
+	}
+	$type = sanitize_key( wp_unslash( $_GET['em_type'] ) );
+	if ( ! $type ) {
+		return;
+	}
+	$meta_query = (array) $q->get( 'meta_query' );
+	$meta_query[] = array(
+		'key'   => '_em_product_type',
+		'value' => $type,
+	);
+	$q->set( 'meta_query', $meta_query );
+} );
