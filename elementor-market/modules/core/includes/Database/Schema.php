@@ -13,6 +13,8 @@ class Schema {
 
 		$sql = array();
 
+		// Invite + Ultra columns (PR #7) must stay in the canonical schema so sites
+		// already on 1.1.2 or 1.1.3 still receive them via dbDelta on upgrade to 1.1.4+.
 		$sql[] = "CREATE TABLE {$prefix}em_vendor_invites (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			code VARCHAR(64) NOT NULL,
@@ -154,6 +156,33 @@ class Schema {
 			UNIQUE KEY uniq_disc_ref (reason, reference_type, reference_id),
 			KEY status (status),
 			KEY user_id (user_id),
+			KEY order_id (order_id)
+		) $charset;";
+
+		$sql[] = "CREATE TABLE {$prefix}em_free_grants (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			product_id BIGINT UNSIGNED NOT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY uniq_user_product (user_id, product_id),
+			KEY product_id (product_id)
+		) $charset;";
+
+		$sql[] = "CREATE TABLE {$prefix}em_support_renewals (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			order_id BIGINT UNSIGNED NOT NULL,
+			order_item_id BIGINT UNSIGNED NULL,
+			product_id BIGINT UNSIGNED NOT NULL,
+			payment_event_id VARCHAR(64) NOT NULL,
+			months INT UNSIGNED NOT NULL DEFAULT 6,
+			support_until DATETIME NOT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY uniq_payment_event (payment_event_id),
+			KEY user_id (user_id),
+			KEY product_id (product_id),
 			KEY order_id (order_id)
 		) $charset;";
 

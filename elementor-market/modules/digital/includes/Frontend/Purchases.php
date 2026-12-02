@@ -2,6 +2,7 @@
 namespace EM\Digital\Frontend;
 
 use EM\Digital\Download\SecureDownload;
+use EM\Digital\Download\FreeGrants;
 use EM\Digital\Admin\Versions;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,13 +18,13 @@ class Purchases {
 		}
 
 		$user_id = get_current_user_id();
-		$orders  = wc_get_orders(
+		$orders  = function_exists( 'wc_get_orders' ) ? wc_get_orders(
 			array(
 				'customer_id' => $user_id,
 				'status'      => array( 'wc-completed', 'wc-processing' ),
 				'limit'       => 50,
 			)
-		);
+		) : array();
 
 		$items = array();
 		foreach ( $orders as $order ) {
@@ -33,6 +34,7 @@ class Purchases {
 					'product_id' => $pid,
 					'title'      => $item->get_name(),
 					'order_id'   => $order->get_id(),
+					'source'     => 'purchase',
 				);
 			}
 			$granted = $order->get_meta( '_em_bundle_granted' );
@@ -43,10 +45,24 @@ class Purchases {
 							'product_id' => $pid,
 							'title'      => get_the_title( $pid ),
 							'order_id'   => $order->get_id(),
+							'source'     => 'bundle',
 						);
 					}
 				}
 			}
+		}
+
+		foreach ( FreeGrants::for_user( $user_id ) as $grant ) {
+			$pid = (int) $grant->product_id;
+			if ( isset( $items[ $pid ] ) ) {
+				continue;
+			}
+			$items[ $pid ] = array(
+				'product_id' => $pid,
+				'title'      => get_the_title( $pid ),
+				'order_id'   => 0,
+				'source'     => 'free',
+			);
 		}
 
 		$license_count = 0;
@@ -79,7 +95,7 @@ class Purchases {
 
 			<div class="em-panel">
 				<?php if ( empty( $items ) ) : ?>
-					<p><?php esc_html_e( 'خریدی ثبت نشده است.', 'em-digital' ); ?></p>
+					<p><?php esc_html_e( 'هنوز دانلود یا خریدی ثبت نشده است.', 'em-digital' ); ?></p>
 				<?php else : ?>
 					<?php foreach ( $items as $row ) :
 						$ver = Versions::current( $row['product_id'] );
@@ -89,6 +105,10 @@ class Purchases {
 								<strong><?php echo esc_html( $row['title'] ); ?></strong>
 								<div style="color:var(--em-muted);font-size:.86rem;margin:4px 0 8px;">
 									<?php
+									if ( ! empty( $row['source'] ) && 'free' === $row['source'] ) {
+										esc_html_e( 'دریافت رایگان', 'em-digital' );
+										echo ' · ';
+									}
 									if ( $ver ) {
 										printf( esc_html__( 'نسخه %s', 'em-digital' ), esc_html( $ver->version ) );
 									} else {
@@ -98,14 +118,34 @@ class Purchases {
 								</div>
 								<div style="display:flex;gap:8px;flex-wrap:wrap;">
 									<a class="em-btn em-btn-primary" href="<?php echo esc_url( SecureDownload::url( $row['product_id'] ) ); ?>"><?php esc_html_e( 'دانلود فایل نصب', 'em-digital' ); ?></a>
-									<a class="em-btn em-btn-ghost" href="<?php echo esc_url( add_query_arg( array( 'product_id' => $row['product_id'] ), home_url( '/support/' ) ) ); ?>"><?php esc_html_e( 'تیکت به طراح', 'em-digital' ); ?></a>
+									<?php if ( empty( $row['source'] ) || 'free' !== $row['source'] ) : ?>
+										<a class="em-btn em-btn-ghost" href="<?php echo esc_url( add_query_arg( array( 'product_id' => $row['product_id'], 'order_id' => $row['order_id'] ), home_url( '/support/' ) ) ); ?>"><?php esc_html_e( 'تیکت به طراح', 'em-digital' ); ?></a>
+										<?php if ( class_exists( 'EM\\Ticket\\Support' ) && \EM\Ticket\Support::user_has_paid_purchase( $user_id, $row['product_id'] ) ) : ?>
+											<?php
+											$until = \EM\Ticket\Support::support_until_for_user_product( $user_id, $row['product_id'] );
+											?>
+											<a class="em-btn em-btn-soft" href="<?php echo esc_url( \EM\Ticket\Support::renew_url( $row['product_id'] ) ); ?>">
+												<?php esc_html_e( 'تمدید پشتیبانی', 'em-digital' ); ?>
+											</a>
+											<?php if ( $until ) : ?>
+												<span style="color:var(--em-muted);font-size:.82rem;align-self:center;">
+													<?php
+													printf(
+														/* translators: %s date */
+														esc_html__( 'اعتبار تا %s', 'em-digital' ),
+														esc_html( $until )
+													);
+													?>
+												</span>
+											<?php endif; ?>
+										<?php endif; ?>
+									<?php endif; ?>
 								</div>
 							</div>
 						</div>
 					<?php endforeach; ?>
 				<?php endif; ?>
 			</div>
-
 		</div>
 		<?php
 		return ob_get_clean();
