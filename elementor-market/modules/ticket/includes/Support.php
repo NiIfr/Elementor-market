@@ -59,11 +59,11 @@ class Support {
 			$is_renewal = (bool) $item->get_meta( '_em_support_renewal' ) || (bool) get_post_meta( $product_id, '_em_is_support_renewal', true );
 
 			if ( $is_renewal ) {
-				self::apply_renewal(
-					$order,
-					$item,
-					self::payment_event_id( $order->get_id(), $item->get_id() )
-				);
+				$event_id = self::payment_event_id( $order->get_id(), $item->get_id() );
+				$result   = self::apply_renewal( $order, $item, $event_id );
+				if ( is_wp_error( $result ) ) {
+					self::log_renewal_error( $result, $order, $item, $event_id );
+				}
 				continue;
 			}
 
@@ -80,22 +80,112 @@ class Support {
 	}
 
 	/**
+	 * Load renewal row by stable payment event id.
+	 *
+	 * @param string $event_id Payment event id.
+	 * @return object|null
+	 */
+	public static function find_renewal_by_payment_event( $event_id ) {
+		global $wpdb;
+		$event_id = sanitize_text_field( $event_id );
+		if ( ! $event_id ) {
+			return null;
+		}
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT * FROM ' . self::renewals_table() . ' WHERE payment_event_id = %s LIMIT 1',
+				$event_id
+			)
+		);
+		return $row ?: null;
+	}
+
+	/**
+	 * Whether a DB row is a usable renewal for this order item event.
+	 *
+	 * @param object|null    $row      Renewal row.
+	 * @param string         $event_id Expected payment event id.
+	 * @param \WC_Order|null $order    Order (optional check).
+	 * @param object|null    $item     Order item (optional check).
+	 */
+	public static function is_valid_renewal_row( $row, $event_id, $order = null, $item = null ) {
+		if ( ! $row || empty( $row->payment_event_id ) || empty( $row->support_until ) ) {
+			return false;
+		}
+		if ( (string) $row->payment_event_id !== (string) $event_id ) {
+			return false;
+		}
+		if ( $order && (int) $row->order_id !== (int) $order->get_id() ) {
+			return false;
+		}
+		if ( $item && (int) $row->order_item_id !== (int) $item->get_id() ) {
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Sync order-item meta from a confirmed renewal row (does not advance dates).
+	 *
+	 * @param \WC_Order_Item $item Order item.
+	 * @param object         $row  Renewal row.
+	 */
+	public static function sync_item_from_renewal_row( $item, $row ) {
+		$item->update_meta_data( '_em_support_until', $row->support_until );
+		$item->update_meta_data( '_em_renewal_applied', 1 );
+		if ( ! empty( $row->product_id ) ) {
+			$item->update_meta_data( '_em_renewal_product_id', (int) $row->product_id );
+		}
+		if ( ! empty( $row->months ) ) {
+			$item->update_meta_data( '_em_support_months', (int) $row->months );
+		}
+		$item->save();
+	}
+
+	/**
+	 * Decide outcome after an insert attempt (pure helper for tests + apply_renewal).
+	 *
+	 * @param bool        $inserted          Whether insert reported success.
+	 * @param object|null $row_after_failure Row re-read by payment_event_id when insert failed.
+	 * @return array{status:string,row:?object}
+	 */
+	public static function resolve_insert_outcome( $inserted, $row_after_failure ) {
+		if ( $inserted ) {
+			return array(
+				'status' => 'inserted',
+				'row'    => null,
+			);
+		}
+		if ( $row_after_failure && ! empty( $row_after_failure->payment_event_id ) && ! empty( $row_after_failure->support_until ) ) {
+			return array(
+				'status' => 'concurrent',
+				'row'    => $row_after_failure,
+			);
+		}
+		return array(
+			'status' => 'failed',
+			'row'    => null,
+		);
+	}
+
+	/**
 	 * Extend support once per fixed order+item payment key.
+	 *
+	 * Re-running the same event never advances support_until again: an existing
+	 * row is authoritative. Insert failure only succeeds when that row is found.
 	 *
 	 * @param \WC_Order      $order    Order.
 	 * @param \WC_Order_Item $item     Item.
 	 * @param string         $event_id Unique payment event key.
+	 * @return true|\WP_Error
 	 */
 	public static function apply_renewal( $order, $item, $event_id ) {
 		global $wpdb;
 		$event_id = sanitize_text_field( $event_id );
-		$exists   = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT id FROM ' . self::renewals_table() . ' WHERE payment_event_id = %s LIMIT 1',
-				$event_id
-			)
-		);
-		if ( $exists ) {
+
+		$existing = self::find_renewal_by_payment_event( $event_id );
+		if ( self::is_valid_renewal_row( $existing, $event_id, $order, $item ) ) {
+			self::sync_item_from_renewal_row( $item, $existing );
 			return true;
 		}
 
@@ -125,15 +215,90 @@ class Support {
 			)
 		);
 
-		if ( false === $inserted ) {
-			// Unique race on payment_event_id.
+		/**
+		 * Allow tests / diagnostics to force insert outcome without touching DB.
+		 *
+		 * @param bool|int $inserted Insert result.
+		 * @param string   $event_id Event id.
+		 */
+		$inserted = apply_filters( 'em_support_renewal_insert_result', $inserted, $event_id );
+
+		$outcome = self::resolve_insert_outcome(
+			false !== $inserted && (bool) $inserted,
+			false === $inserted || ! $inserted ? self::find_renewal_by_payment_event( $event_id ) : null
+		);
+
+		if ( 'inserted' === $outcome['status'] ) {
+			// Confirm the row exists before marking the order item successful.
+			$row = self::find_renewal_by_payment_event( $event_id );
+			if ( ! self::is_valid_renewal_row( $row, $event_id, $order, $item ) ) {
+				$error = new \WP_Error(
+					'renewal_insert_unconfirmed',
+					__( 'درج تمدید گزارش شد ولی رکورد قابل تأیید یافت نشد.', 'em-ticket' ),
+					array(
+						'event_id'      => $event_id,
+						'order_id'      => $order->get_id(),
+						'order_item_id' => $item->get_id(),
+					)
+				);
+				return $error;
+			}
+			self::sync_item_from_renewal_row( $item, $row );
 			return true;
 		}
 
-		$item->update_meta_data( '_em_support_until', $until );
-		$item->update_meta_data( '_em_renewal_applied', 1 );
-		$item->save();
-		return true;
+		if ( 'concurrent' === $outcome['status'] && self::is_valid_renewal_row( $outcome['row'], $event_id, $order, $item ) ) {
+			self::sync_item_from_renewal_row( $item, $outcome['row'] );
+			return true;
+		}
+
+		return new \WP_Error(
+			'renewal_insert_failed',
+			__( 'ثبت تمدید پشتیبانی در دیتابیس ناموفق بود؛ رویداد باید دوباره پردازش شود.', 'em-ticket' ),
+			array(
+				'event_id'      => $event_id,
+				'order_id'      => $order->get_id(),
+				'order_item_id' => $item->get_id(),
+				'product_id'    => $target_product,
+				'wpdb_error'    => isset( $wpdb->last_error ) ? (string) $wpdb->last_error : '',
+			)
+		);
+	}
+
+	/**
+	 * Log renewal failures to WooCommerce logger so the paid event can be retried.
+	 *
+	 * @param \WP_Error      $error    Error.
+	 * @param \WC_Order      $order    Order.
+	 * @param \WC_Order_Item $item     Item.
+	 * @param string         $event_id Event id.
+	 */
+	public static function log_renewal_error( $error, $order, $item, $event_id ) {
+		$message = sprintf(
+			'[em-support-renewal] %s | order=%d item=%d event=%s data=%s',
+			$error->get_error_message(),
+			$order ? (int) $order->get_id() : 0,
+			$item ? (int) $item->get_id() : 0,
+			$event_id,
+			wp_json_encode( $error->get_error_data() )
+		);
+
+		if ( function_exists( 'wc_get_logger' ) ) {
+			wc_get_logger()->error(
+				$message,
+				array(
+					'source'   => 'em-support-renewal',
+					'order_id' => $order ? $order->get_id() : 0,
+					'event_id' => $event_id,
+				)
+			);
+			return;
+		}
+
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+			error_log( $message );
+		}
 	}
 
 	public static function support_until_for_user_product( $user_id, $product_id ) {
