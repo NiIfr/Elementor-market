@@ -4,7 +4,7 @@ Theme URI: https://elementor-market.ir/
 Author: Weblabs
 Author URI: https://weblabs.ir
 Description: قالب رسمی مارکت‌پلیس المنتور مارکت — RTL، سازگار با ووکامرس و Elementor. فروش پلاگین، کیت، قالب، فایل و پک.
-Version: 1.2.1
+Version: 1.3.0
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -13,4 +13,7 @@ Tags: e-commerce, rtl, woocommerce, elementor, custom-menu, theme-options
 
 Marketplace modules (core, vendor, wallet, digital, ticket, license-bridge)
 are bundled under /modules — no separate plugins required.
+
+UI v2 (Figma CRM نیلوفر — بازطراحی UX): storefront header, home search hero,
+shop filters, product buybox, cart summary.
 */

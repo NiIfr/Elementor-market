@@ -1,78 +1,155 @@
 <?php
+/**
+ * Homepage — Figma «صفحه اصلی جدید».
+ *
+ * @package ElementorMarket
+ */
+
 defined( 'ABSPATH' ) || exit;
 get_header();
 
-$shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url( '/' );
+$shop_url = em_shop_url();
 $types    = class_exists( 'EM\\Core\\Helpers' ) ? \EM\Core\Helpers::product_types() : array(
-	'plugin' => 'پلاگین',
+	'theme'  => 'قالب وردپرس',
 	'kit'    => 'کیت المنتور',
-	'theme'  => 'قالب',
-	'file'   => 'فایل',
+	'plugin' => 'افزونه',
+	'file'   => 'فایل کاربردی',
 	'pack'   => 'پک',
 );
+
+$type_order = array( 'theme', 'kit', 'plugin', 'file' );
+$featured   = array();
+$latest     = array();
+
+if ( function_exists( 'wc_get_products' ) ) {
+	$featured = wc_get_products(
+		array(
+			'status' => 'publish',
+			'limit'  => 3,
+			'orderby'=> 'date',
+			'order'  => 'DESC',
+		)
+	);
+	$latest = wc_get_products(
+		array(
+			'status' => 'publish',
+			'limit'  => 8,
+			'orderby'=> 'date',
+			'order'  => 'DESC',
+		)
+	);
+}
+
+/**
+ * Render a featured product card.
+ *
+ * @param WC_Product $product Product.
+ * @param string     $size    large|compact.
+ */
+$render_card = static function ( $product, $size = 'compact' ) {
+	if ( ! $product ) {
+		return;
+	}
+	$id     = $product->get_id();
+	$demo   = get_post_meta( $id, '_em_demo_url', true );
+	$vendor = em_product_vendor_meta( $id );
+	$link   = get_permalink( $id );
+	$thumb  = get_the_post_thumbnail( $id, 'large' );
+	?>
+	<article class="em-feat-card em-feat-card--<?php echo esc_attr( $size ); ?>">
+		<a class="em-feat-card__media" href="<?php echo esc_url( $link ); ?>">
+			<?php
+			if ( $thumb ) {
+				echo $thumb; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			} else {
+				echo '<span class="em-media-placeholder" aria-hidden="true"></span>';
+			}
+			?>
+		</a>
+		<div class="em-feat-card__body">
+			<h3 class="em-feat-card__title"><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $product->get_name() ); ?></a></h3>
+			<div class="em-feat-card__vendor">
+				<span><?php echo esc_html( $vendor['name'] ); ?></span>
+				<?php if ( $vendor['verified'] ) : ?>
+					<span class="em-verified" title="<?php esc_attr_e( 'تایید شده', 'elementor-market' ); ?>" aria-label="<?php esc_attr_e( 'تایید شده', 'elementor-market' ); ?>">✓</span>
+				<?php endif; ?>
+			</div>
+			<div class="em-feat-card__foot">
+				<span class="em-feat-card__price"><?php echo wp_kses_post( $product->get_price_html() ); ?></span>
+				<?php if ( $demo ) : ?>
+					<a class="em-btn em-btn-primary em-btn-sm" href="<?php echo esc_url( $demo ); ?>" target="_blank" rel="noopener">
+						<?php esc_html_e( 'مشاهده دمو', 'elementor-market' ); ?>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5h5v5M19 5l-9 9M10 5H5v14h14v-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					</a>
+				<?php else : ?>
+					<a class="em-btn em-btn-primary em-btn-sm" href="<?php echo esc_url( $link ); ?>"><?php esc_html_e( 'مشاهده', 'elementor-market' ); ?></a>
+				<?php endif; ?>
+			</div>
+		</div>
+	</article>
+	<?php
+};
 ?>
-<section class="em-hero">
-	<div class="em-hero-copy">
-		<span class="em-hero-kicker">Elementor Market</span>
-		<h1><?php esc_html_e( 'مرجع تخصصی قالب، کیت و پلاگین‌های المنتور', 'elementor-market' ); ?></h1>
-		<p><?php esc_html_e( 'جدیدترین قالب‌ها و کیت‌های فارسی با پیش‌نمایش زنده، دانلود آنی و پنل اختصاصی فروشندگان.', 'elementor-market' ); ?></p>
-		<div class="em-hero-actions">
-			<a class="em-btn em-btn-primary" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'مشاهده ویترین الان', 'elementor-market' ); ?></a>
-			<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/vendor-dashboard/' ) ); ?>"><?php esc_html_e( 'پیش‌نمایش پنل فروشنده', 'elementor-market' ); ?></a>
+<section class="em-home-hero">
+	<div class="em-home-hero__inner">
+		<h1><?php esc_html_e( 'قالب، کیت و افزونه برای پروژه بعدی‌ات', 'elementor-market' ); ?></h1>
+		<p><?php esc_html_e( 'محصولات استاندارد از Weblabs و طراحان منتخب — با پیش‌نمایش زنده و دانلود آنی.', 'elementor-market' ); ?></p>
+
+		<form class="em-hero-search" role="search" method="get" action="<?php echo esc_url( $shop_url ); ?>">
+			<input type="search" name="s" placeholder="<?php esc_attr_e( 'جستجو بین قالب‌ها، کیت‌های المنتور، افزونه‌ها...', 'elementor-market' ); ?>" value="<?php echo esc_attr( get_search_query() ); ?>" />
+			<input type="hidden" name="post_type" value="product" />
+			<button type="submit" class="em-btn em-btn-primary"><?php esc_html_e( 'جستجو', 'elementor-market' ); ?></button>
+		</form>
+
+		<div class="em-type-pills" role="list">
+			<?php foreach ( $type_order as $key ) : ?>
+				<?php if ( empty( $types[ $key ] ) ) { continue; } ?>
+				<a role="listitem" href="<?php echo esc_url( em_shop_url( array( 'em_type' => $key ) ) ); ?>"><?php echo esc_html( $types[ $key ] ); ?></a>
+			<?php endforeach; ?>
 		</div>
-	</div>
-	<div class="em-hero-feature">
-		<div class="em-tag-row">
-			<span class="em-tag is-accent"><?php esc_html_e( 'ویژه', 'elementor-market' ); ?></span>
-			<span class="em-tag"><?php esc_html_e( 'قالب فروشگاهی', 'elementor-market' ); ?></span>
-		</div>
-		<h2><?php esc_html_e( 'قالب فروشگاهی روبی شاپ', 'elementor-market' ); ?></h2>
-		<div class="em-price"><?php esc_html_e( 'از ۵۹۰٬۰۰۰ تومان', 'elementor-market' ); ?></div>
 	</div>
 </section>
 
-<section class="em-section">
-	<div class="em-filter-pills">
-		<a class="is-active" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'همه', 'elementor-market' ); ?></a>
-		<?php foreach ( $types as $key => $label ) : ?>
-			<a href="<?php echo esc_url( add_query_arg( 'em_type', $key, $shop_url ) ); ?>"><?php echo esc_html( $label ); ?></a>
-		<?php endforeach; ?>
+<?php if ( ! empty( $featured ) ) : ?>
+<section class="em-section em-featured-asym">
+	<div class="em-featured-asym__grid">
+		<div class="em-featured-asym__main">
+			<?php $render_card( $featured[0], 'large' ); ?>
+		</div>
+		<div class="em-featured-asym__side">
+			<?php
+			if ( ! empty( $featured[1] ) ) {
+				$render_card( $featured[1], 'compact' );
+			}
+			if ( ! empty( $featured[2] ) ) {
+				$render_card( $featured[2], 'compact' );
+			}
+			?>
+		</div>
 	</div>
+</section>
+<?php endif; ?>
 
+<section class="em-section">
 	<header class="em-section-head">
 		<div>
-			<h2><?php esc_html_e( 'جدیدترین قالب‌ها، کیت‌ها و فایل‌های کاربردی', 'elementor-market' ); ?></h2>
-			<p><?php esc_html_e( 'منتخب آثار آماده برای پروژه‌های واقعی، با دمو و پشتیبانی تیکتی.', 'elementor-market' ); ?></p>
+			<h2><?php esc_html_e( 'تازه‌های منتخب مارکت', 'elementor-market' ); ?></h2>
+			<p><?php esc_html_e( 'جدیدترین آثار آماده برای پروژه‌های واقعی.', 'elementor-market' ); ?></p>
 		</div>
-		<a class="em-btn em-btn-ghost" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'همه محصولات', 'elementor-market' ); ?></a>
+		<a class="em-link-more" href="<?php echo esc_url( $shop_url ); ?>">
+			<?php esc_html_e( 'مشاهده همه در فروشگاه', 'elementor-market' ); ?>
+			<span aria-hidden="true">—</span>
+		</a>
 	</header>
 
-	<?php
-	if ( function_exists( 'woocommerce_product_loop' ) ) {
-		echo do_shortcode( '[products limit="8" columns="4" orderby="date"]' );
-	}
-	?>
-</section>
-
-<section class="em-section">
-	<div class="em-stat-grid">
-		<div class="em-stat-card is-dark">
-			<span class="label"><?php esc_html_e( 'سهم فروشنده', 'elementor-market' ); ?></span>
-			<span class="value">۸۰٪</span>
+	<?php if ( function_exists( 'woocommerce_product_loop' ) ) : ?>
+		<?php echo do_shortcode( '[products limit="8" columns="4" orderby="date"]' ); ?>
+	<?php elseif ( empty( $latest ) ) : ?>
+		<div class="em-empty-soft">
+			<p><?php esc_html_e( 'هنوز محصولی منتشر نشده. پس از اتصال ووکامرس، ویترین اینجا پر می‌شود.', 'elementor-market' ); ?></p>
+			<a class="em-btn em-btn-ghost" href="<?php echo esc_url( $shop_url ); ?>"><?php esc_html_e( 'رفتن به فروشگاه', 'elementor-market' ); ?></a>
 		</div>
-		<div class="em-stat-card">
-			<span class="label"><?php esc_html_e( 'دانلود آنی', 'elementor-market' ); ?></span>
-			<span class="value"><?php esc_html_e( 'فعال', 'elementor-market' ); ?></span>
-		</div>
-		<div class="em-stat-card">
-			<span class="label"><?php esc_html_e( 'پیش‌نمایش زنده', 'elementor-market' ); ?></span>
-			<span class="value"><?php esc_html_e( 'دمو', 'elementor-market' ); ?></span>
-		</div>
-		<div class="em-stat-card">
-			<span class="label"><?php esc_html_e( 'پشتیبانی', 'elementor-market' ); ?></span>
-			<span class="value"><?php esc_html_e( 'تیکتی', 'elementor-market' ); ?></span>
-		</div>
-	</div>
+	<?php endif; ?>
 </section>
 <?php
 get_footer();
