@@ -15,7 +15,8 @@ class Plugin {
 	}
 
 	public function init() {
-		load_plugin_textdomain( 'em-core', false, dirname( plugin_basename( EM_CORE_FILE ) ) . '/languages' );
+		load_theme_textdomain( 'em-core', EM_THEME_DIR . '/languages' );
+		load_theme_textdomain( 'elementor-market', EM_THEME_DIR . '/languages' );
 
 		Roles\Roles::init();
 		Admin\Menu::init();
