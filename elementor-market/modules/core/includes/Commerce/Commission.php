@@ -27,19 +27,22 @@ class Commission {
 
 	public static function on_order_completed( $order_id ) {
 		$order = wc_get_order( $order_id );
-		if ( ! $order || $order->get_meta( '_em_commission_processed' ) ) {
+		if ( ! $order ) {
 			return;
 		}
 
 		/**
-		 * Allow wallet plugin (or others) to credit vendor wallets.
+		 * Credit vendor wallets. Item-level unique constraints make this idempotent.
+		 * Soft order meta only reduces concurrent fan-out; it is not the source of truth.
 		 *
-		 * @param WC_Order $order Order object.
+		 * @param \WC_Order $order Order object.
 		 */
 		do_action( 'em_process_order_earnings', $order );
 
-		$order->update_meta_data( '_em_commission_processed', 1 );
-		$order->save();
+		if ( ! $order->get_meta( '_em_commission_processed' ) ) {
+			$order->update_meta_data( '_em_commission_processed', Helpers::now() );
+			$order->save();
+		}
 	}
 
 	public static function split_line_total( $line_total, $vendor_user_id ) {
@@ -51,6 +54,7 @@ class Commission {
 			'rate'       => $rate,
 			'commission' => $commission,
 			'vendor_net' => $vendor_net,
+			'basis'      => 'line_total',
 		);
 	}
 }

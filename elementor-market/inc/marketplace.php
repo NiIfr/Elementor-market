@@ -11,7 +11,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'EM_CORE_VERSION', EM_THEME_VERSION );
-define( 'EM_CORE_DB_VERSION', '1.0.0' );
+define( 'EM_CORE_DB_VERSION', '1.1.0' );
 define( 'EM_CORE_FILE', EM_THEME_DIR . '/functions.php' );
 define( 'EM_CORE_PATH', EM_THEME_DIR . '/modules/core/' );
 define( 'EM_CORE_URL', EM_THEME_URI . '/modules/core/' );

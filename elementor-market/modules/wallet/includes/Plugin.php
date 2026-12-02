@@ -14,9 +14,17 @@ class Plugin {
 	}
 
 	public function init() {
+		static $hooks = false;
+		if ( $hooks ) {
+			return;
+		}
+		$hooks = true;
+
 		WalletService::init();
+		RefundHandler::init();
 		Payout\Service::init();
 		Admin\Payouts::init();
+		Admin\Discrepancies::init();
 		Frontend\Shortcodes::init();
 
 		add_action( 'em_process_order_earnings', array( WalletService::class, 'credit_from_order' ) );
