@@ -95,10 +95,11 @@ function em_product_vendor_meta( $product_id ) {
 
 	if ( $vendor_id && class_exists( 'EM\\Vendor\\Application\\Repository' ) ) {
 		$vendor = \EM\Vendor\Application\Repository::get_vendor_by_user( $vendor_id );
-		if ( $vendor ) {
-			$out['name']     = $vendor->shop_name ?: $out['name'];
-			$out['verified'] = ! empty( $vendor->status ) && 'approved' === $vendor->status;
+		if ( $vendor && 'active' === $vendor->status ) {
+			$out['name'] = $vendor->shop_name ?: $out['name'];
+			// Blue tick + Ultra label only when admin explicitly enabled is_ultra.
 			$out['ultra']    = ! empty( $vendor->is_ultra );
+			$out['verified'] = $out['ultra'];
 			$out['url']      = home_url( '/vendor/' . $vendor->shop_slug . '/' );
 		}
 	}

@@ -20,15 +20,17 @@ class Shortcodes {
 
 		$user_id = get_current_user_id();
 		if ( Roles::is_vendor( $user_id ) ) {
-			return '<div class="em-notice is-success">' . esc_html__( 'شما هم‌اکنون فروشنده هستید.', 'em-vendor' ) . '</div>';
+			return '<div class="em-notice is-success">' . esc_html__( 'شما هم‌اکنون فروشنده هستید.', 'em-vendor' ) . ' <a href="' . esc_url( home_url( '/vendor-dashboard/' ) ) . '">' . esc_html__( 'ورود به پنل', 'em-vendor' ) . '</a></div>';
 		}
+
+		$invite_prefill = isset( $_GET['invite'] ) ? sanitize_text_field( wp_unslash( $_GET['invite'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		$app = Repository::get_user_application( $user_id );
 		ob_start();
 
-		if ( isset( $_GET['em_notice'] ) ) {
-			$type = isset( $_GET['em_type'] ) ? sanitize_key( wp_unslash( $_GET['em_type'] ) ) : 'info';
-			echo '<div class="em-notice is-' . esc_attr( $type ) . '">' . esc_html( rawurldecode( wp_unslash( $_GET['em_notice'] ) ) ) . '</div>';
+		if ( isset( $_GET['em_notice'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$type = isset( $_GET['em_type'] ) ? sanitize_key( wp_unslash( $_GET['em_type'] ) ) : 'info'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			echo '<div class="em-notice is-' . esc_attr( $type ) . '">' . esc_html( rawurldecode( wp_unslash( $_GET['em_notice'] ) ) ) . '</div>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
 
 		if ( $app && 'pending' === $app->status ) {
@@ -37,22 +39,22 @@ class Shortcodes {
 		}
 
 		if ( $app && 'rejected' === $app->status ) {
-			echo '<div class="em-notice is-error">' . esc_html__( 'درخواست قبلی رد شده. می‌توانید دوباره ارسال کنید.', 'em-vendor' );
+			echo '<div class="em-notice is-error">' . esc_html__( 'درخواست قبلی رد شده. با دعوت معتبر می‌توانید دوباره ارسال کنید.', 'em-vendor' );
 			if ( $app->admin_note ) {
 				echo '<br/>' . esc_html( $app->admin_note );
 			}
 			echo '</div>';
 		}
 		?>
-		<div class="em-auth-wrap" style="min-height:auto;padding:0;">
-		<div class="em-auth-card">
-			<form class="em-auth-form em-become-vendor" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-				<div class="em-auth-tabs">
-					<a href="<?php echo esc_url( home_url( '/register/' ) ); ?>"><?php esc_html_e( 'ثبت‌نام خریدار', 'em-vendor' ); ?></a>
-					<a class="is-active" href="#"><?php esc_html_e( 'ثبت‌نام فروشنده / طراح', 'em-vendor' ); ?></a>
-				</div>
+		<div class="em-panel em-become-vendor">
+			<p><?php esc_html_e( 'ثبت‌نام فروشندگی فقط با دعوت معتبر و تأیید مدیریت امکان‌پذیر است.', 'em-vendor' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="em_submit_vendor_application" />
 				<?php wp_nonce_field( 'em_submit_vendor_application' ); ?>
+				<div class="em-form-row">
+					<label><?php esc_html_e( 'کد دعوت', 'em-vendor' ); ?></label>
+					<input type="text" name="invite_code" required value="<?php echo esc_attr( $invite_prefill ); ?>" autocomplete="off" />
+				</div>
 				<div class="em-form-row">
 					<label><?php esc_html_e( 'نام فروشگاه', 'em-vendor' ); ?></label>
 					<input type="text" name="shop_name" required />
@@ -81,19 +83,8 @@ class Shortcodes {
 						<input type="text" name="national_id" />
 					</div>
 				</div>
-				<button type="submit" class="em-btn em-btn-primary" style="width:100%;"><?php esc_html_e( 'ارسال درخواست فروشندگی', 'em-vendor' ); ?></button>
+				<button type="submit" class="em-btn em-btn-primary"><?php esc_html_e( 'ارسال درخواست', 'em-vendor' ); ?></button>
 			</form>
-			<div class="em-auth-brand">
-				<div>
-					<h2 style="margin:0 0 12px;font-size:1.5rem;"><?php esc_html_e( 'فروش در المنتور مارکت', 'em-vendor' ); ?></h2>
-					<p style="opacity:.8;"><?php esc_html_e( 'پس از تأیید مدیر، محصول ثبت کنید، فروش به کیف پول واریز می‌شود و تسویه دوره‌ای بگیرید.', 'em-vendor' ); ?></p>
-				</div>
-				<div class="em-seller-cta">
-					<h3><?php esc_html_e( 'ویژه فروشندگان', 'em-vendor' ); ?></h3>
-					<p><?php esc_html_e( 'سهم ۸۰٪ · آمار لحظه‌ای · تسویه با کد تراکنش', 'em-vendor' ); ?></p>
-				</div>
-			</div>
-		</div>
 		</div>
 		<?php
 		return ob_get_clean();
@@ -109,6 +100,7 @@ class Shortcodes {
 		$result = Repository::create(
 			get_current_user_id(),
 			array(
+				'invite_code' => isset( $_POST['invite_code'] ) ? wp_unslash( $_POST['invite_code'] ) : '',
 				'shop_name'   => isset( $_POST['shop_name'] ) ? wp_unslash( $_POST['shop_name'] ) : '',
 				'shop_slug'   => isset( $_POST['shop_slug'] ) ? wp_unslash( $_POST['shop_slug'] ) : '',
 				'description' => isset( $_POST['description'] ) ? wp_unslash( $_POST['description'] ) : '',
@@ -118,7 +110,7 @@ class Shortcodes {
 			)
 		);
 
-		$redirect = wp_get_referer() ?: home_url( '/' );
+		$redirect = wp_get_referer() ?: home_url( '/become-vendor/' );
 		if ( is_wp_error( $result ) ) {
 			\EM\Core\Helpers::redirect_with_notice( $redirect, 'error', $result->get_error_message() );
 		}
