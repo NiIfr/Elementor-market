@@ -8,9 +8,17 @@ use EM\Core\Reviews\Reviews;
 defined( 'ABSPATH' ) || exit;
 
 class Versions {
+	/**
+	 * Standalone form id (outside #post) for version submission.
+	 */
+	const FORM_ID = 'em-add-product-version-form';
+
 	public static function init() {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'box' ) );
 		add_action( 'admin_post_em_add_product_version', array( __CLASS__, 'add_version' ) );
+		// Print the version form outside WordPress's main #post form to avoid nested <form>.
+		add_action( 'admin_footer-post.php', array( __CLASS__, 'render_standalone_form' ) );
+		add_action( 'admin_footer-post-new.php', array( __CLASS__, 'render_standalone_form' ) );
 	}
 
 	public static function table() {
@@ -35,8 +43,33 @@ class Versions {
 		);
 	}
 
+	/**
+	 * Hidden form outside #post. Metabox controls associate via the HTML form attribute.
+	 */
+	public static function render_standalone_form() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'product' !== $screen->post_type ) {
+			return;
+		}
+
+		global $post;
+		$product_id = ( $post && isset( $post->ID ) ) ? (int) $post->ID : 0;
+		?>
+		<form
+			id="<?php echo esc_attr( self::FORM_ID ); ?>"
+			method="post"
+			action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
+		>
+			<input type="hidden" name="action" value="em_add_product_version" />
+			<input type="hidden" name="product_id" value="<?php echo esc_attr( $product_id ); ?>" />
+			<?php wp_nonce_field( 'em_add_product_version' ); ?>
+		</form>
+		<?php
+	}
+
 	public static function render( $post ) {
 		$versions = self::list_versions( $post->ID );
+		$form_id  = self::FORM_ID;
 		?>
 		<table class="widefat striped">
 			<thead>
@@ -66,36 +99,35 @@ class Versions {
 		</table>
 
 		<hr/>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="em_add_product_version" />
-			<input type="hidden" name="product_id" value="<?php echo esc_attr( $post->ID ); ?>" />
-			<?php wp_nonce_field( 'em_add_product_version' ); ?>
-			<p>
-				<label><?php esc_html_e( 'نسخه', 'em-digital' ); ?>
-					<input type="text" name="version" required placeholder="1.0.0" />
-				</label>
-			</p>
-			<p>
-				<label><?php esc_html_e( 'شناسه فایل رسانه (Attachment ID)', 'em-digital' ); ?>
-					<input type="number" name="file_id" />
-				</label>
-			</p>
-			<p>
-				<label><?php esc_html_e( 'یا URL فایل', 'em-digital' ); ?>
-					<input type="url" name="file_url" class="regular-text" />
-				</label>
-			</p>
-			<p>
-				<label><?php esc_html_e( 'Changelog', 'em-digital' ); ?></label><br/>
-				<textarea name="changelog" rows="4" class="large-text"></textarea>
-			</p>
-			<p>
-				<input type="text" name="wp_min" placeholder="WP min" />
-				<input type="text" name="elementor_min" placeholder="Elementor min" />
-				<input type="text" name="php_min" placeholder="PHP min" />
-			</p>
-			<?php submit_button( __( 'ثبت نسخه جدید', 'em-digital' ), 'secondary', 'submit', false ); ?>
-		</form>
+		<p>
+			<label><?php esc_html_e( 'نسخه', 'em-digital' ); ?>
+				<input type="text" name="version" required placeholder="1.0.0" form="<?php echo esc_attr( $form_id ); ?>" />
+			</label>
+		</p>
+		<p>
+			<label><?php esc_html_e( 'شناسه فایل رسانه (Attachment ID)', 'em-digital' ); ?>
+				<input type="number" name="file_id" form="<?php echo esc_attr( $form_id ); ?>" />
+			</label>
+		</p>
+		<p>
+			<label><?php esc_html_e( 'یا URL فایل', 'em-digital' ); ?>
+				<input type="url" name="file_url" class="regular-text" form="<?php echo esc_attr( $form_id ); ?>" />
+			</label>
+		</p>
+		<p>
+			<label><?php esc_html_e( 'Changelog', 'em-digital' ); ?></label><br/>
+			<textarea name="changelog" rows="4" class="large-text" form="<?php echo esc_attr( $form_id ); ?>"></textarea>
+		</p>
+		<p>
+			<input type="text" name="wp_min" placeholder="WP min" form="<?php echo esc_attr( $form_id ); ?>" />
+			<input type="text" name="elementor_min" placeholder="Elementor min" form="<?php echo esc_attr( $form_id ); ?>" />
+			<input type="text" name="php_min" placeholder="PHP min" form="<?php echo esc_attr( $form_id ); ?>" />
+		</p>
+		<p>
+			<button type="submit" class="button" form="<?php echo esc_attr( $form_id ); ?>">
+				<?php esc_html_e( 'ثبت نسخه جدید', 'em-digital' ); ?>
+			</button>
+		</p>
 		<?php
 	}
 
