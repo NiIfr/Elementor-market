@@ -4,8 +4,9 @@ namespace EM\Core\Roles;
 defined( 'ABSPATH' ) || exit;
 
 class Roles {
-	const VENDOR = 'em_vendor';
-	const BUYER  = 'customer'; // WooCommerce customer
+	const VENDOR  = 'em_vendor';
+	const FINANCE = 'em_finance';
+	const BUYER   = 'customer';
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'ensure_caps' ), 20 );
@@ -16,17 +17,27 @@ class Roles {
 			self::VENDOR,
 			__( 'فروشنده مارکت', 'em-core' ),
 			array(
-				'read'                      => true,
-				'upload_files'              => true,
-				'edit_products'             => true,
-				'edit_published_products'   => true,
-				'publish_products'          => false,
-				'delete_products'           => true,
-				'delete_published_products' => true,
-				'em_access_vendor_dashboard'=> true,
-				'em_manage_own_products'    => true,
-				'em_request_payout'         => true,
-				'em_reply_product_tickets'  => true,
+				'read'                       => true,
+				'upload_files'               => true,
+				'edit_products'              => true,
+				'edit_published_products'    => true,
+				'publish_products'           => false,
+				'delete_products'            => true,
+				'delete_published_products'  => true,
+				'em_access_vendor_dashboard' => true,
+				'em_manage_own_products'     => true,
+				'em_request_payout'          => true,
+				'em_reply_product_tickets'   => true,
+			)
+		);
+
+		add_role(
+			self::FINANCE,
+			__( 'مسئول مالی مارکت', 'em-core' ),
+			array(
+				'read'             => true,
+				'em_manage_payouts'=> true,
+				'em_view_reports'  => true,
 			)
 		);
 
@@ -39,6 +50,10 @@ class Roles {
 	}
 
 	public static function ensure_caps() {
+		if ( ! get_role( self::FINANCE ) ) {
+			self::install();
+		}
+
 		$admin = get_role( 'administrator' );
 		if ( ! $admin ) {
 			return;
@@ -47,6 +62,13 @@ class Roles {
 			if ( ! $admin->has_cap( $cap ) ) {
 				$admin->add_cap( $cap );
 			}
+		}
+
+		$finance = get_role( self::FINANCE );
+		if ( $finance ) {
+			$finance->add_cap( 'read' );
+			$finance->add_cap( 'em_manage_payouts' );
+			$finance->add_cap( 'em_view_reports' );
 		}
 	}
 

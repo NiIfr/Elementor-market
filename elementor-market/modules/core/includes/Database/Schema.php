@@ -85,6 +85,7 @@ class Schema {
 			meta LONGTEXT NULL,
 			created_at DATETIME NOT NULL,
 			PRIMARY KEY (id),
+			UNIQUE KEY uniq_type_ref (type, reference_type, reference_id),
 			KEY wallet_id (wallet_id),
 			KEY user_id (user_id),
 			KEY type (type),
@@ -101,6 +102,8 @@ class Schema {
 			status VARCHAR(20) NOT NULL DEFAULT 'pending',
 			admin_note TEXT NULL,
 			transaction_code VARCHAR(191) NULL,
+			deposit_id VARCHAR(191) NULL,
+			processor VARCHAR(80) NULL,
 			processed_by BIGINT UNSIGNED NULL,
 			processed_at DATETIME NULL,
 			created_at DATETIME NOT NULL,
@@ -108,6 +111,25 @@ class Schema {
 			PRIMARY KEY (id),
 			KEY user_id (user_id),
 			KEY status (status)
+		) $charset;";
+
+		$sql[] = "CREATE TABLE {$prefix}em_wallet_discrepancies (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			order_id BIGINT UNSIGNED NULL,
+			product_id BIGINT UNSIGNED NULL,
+			payout_id BIGINT UNSIGNED NULL,
+			amount DECIMAL(18,2) NOT NULL,
+			reason VARCHAR(80) NOT NULL,
+			status VARCHAR(20) NOT NULL DEFAULT 'open',
+			meta LONGTEXT NULL,
+			created_at DATETIME NOT NULL,
+			resolved_at DATETIME NULL,
+			resolved_by BIGINT UNSIGNED NULL,
+			PRIMARY KEY (id),
+			KEY status (status),
+			KEY user_id (user_id),
+			KEY order_id (order_id)
 		) $charset;";
 
 		$sql[] = "CREATE TABLE {$prefix}em_download_logs (
