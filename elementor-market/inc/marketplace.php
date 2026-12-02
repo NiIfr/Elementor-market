@@ -11,7 +11,9 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'EM_CORE_VERSION', EM_THEME_VERSION );
-define( 'EM_CORE_DB_VERSION', '1.1.3' );
+// 1.1.4 = wallet discrepancy (1.1.1) + invites/ultra (1.1.2) + free grants/support renewals (1.1.3).
+// Sites on any of 1.1.1–1.1.3 re-run Schema::install() via dbDelta and pick up missing pieces.
+define( 'EM_CORE_DB_VERSION', '1.1.4' );
 define( 'EM_CORE_FILE', EM_THEME_DIR . '/functions.php' );
 define( 'EM_CORE_PATH', EM_THEME_DIR . '/modules/core/' );
 define( 'EM_CORE_URL', EM_THEME_URI . '/modules/core/' );

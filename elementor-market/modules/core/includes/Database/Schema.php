@@ -13,6 +13,8 @@ class Schema {
 
 		$sql = array();
 
+		// Invite + Ultra columns (PR #7) must stay in the canonical schema so sites
+		// already on 1.1.2 or 1.1.3 still receive them via dbDelta on upgrade to 1.1.4+.
 		$sql[] = "CREATE TABLE {$prefix}em_vendor_invites (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			code VARCHAR(64) NOT NULL,
