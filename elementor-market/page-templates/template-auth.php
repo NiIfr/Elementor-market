@@ -18,8 +18,7 @@ if ( ! in_array( $mode, array( 'buyer', 'seller' ), true ) ) {
 	<div class="em-auth-card">
 		<div class="em-auth-form">
 			<div class="em-auth-tabs">
-				<a class="<?php echo 'buyer' === $mode ? 'is-active' : ''; ?>" href="<?php echo esc_url( add_query_arg( 'as', 'buyer' ) ); ?>"><?php esc_html_e( 'ثبت‌نام خریدار', 'elementor-market' ); ?></a>
-				<a class="<?php echo 'seller' === $mode ? 'is-active' : ''; ?>" href="<?php echo esc_url( home_url( '/become-vendor/' ) ); ?>"><?php esc_html_e( 'ثبت‌نام فروشنده / طراح', 'elementor-market' ); ?></a>
+				<a class="is-active" href="<?php echo esc_url( add_query_arg( 'as', 'buyer' ) ); ?>"><?php esc_html_e( 'ثبت‌نام / ورود', 'elementor-market' ); ?></a>
 			</div>
 
 			<?php if ( is_user_logged_in() ) : ?>

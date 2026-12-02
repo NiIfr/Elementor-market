@@ -70,8 +70,8 @@ $render_card = static function ( $product, $size = 'compact' ) {
 			<h3 class="em-feat-card__title"><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $product->get_name() ); ?></a></h3>
 			<div class="em-feat-card__vendor">
 				<span><?php echo esc_html( $vendor['name'] ); ?></span>
-				<?php if ( $vendor['verified'] ) : ?>
-					<span class="em-verified" title="<?php esc_attr_e( 'تایید شده', 'elementor-market' ); ?>" aria-label="<?php esc_attr_e( 'تایید شده', 'elementor-market' ); ?>">✓</span>
+				<?php if ( $vendor['verified'] || ! empty( $vendor['ultra'] ) ) : ?>
+					<span class="em-verified" title="<?php esc_attr_e( 'طراح اولترا', 'elementor-market' ); ?>" aria-label="<?php esc_attr_e( 'طراح اولترا', 'elementor-market' ); ?>">✓</span>
 				<?php endif; ?>
 			</div>
 			<div class="em-feat-card__foot">

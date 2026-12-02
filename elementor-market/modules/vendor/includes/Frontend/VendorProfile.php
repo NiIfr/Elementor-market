@@ -49,7 +49,13 @@ class VendorProfile {
 		?>
 		<section class="em-vendor-profile">
 			<header class="em-panel">
-				<h1><?php echo esc_html( $vendor->shop_name ); ?></h1>
+				<h1>
+					<?php echo esc_html( $vendor->shop_name ); ?>
+					<?php if ( ! empty( $vendor->is_ultra ) ) : ?>
+						<span class="em-verified" title="<?php esc_attr_e( 'طراح اولترا', 'em-vendor' ); ?>">✓</span>
+						<span class="em-ultra-badge"><?php esc_html_e( 'طراح اولترا', 'em-vendor' ); ?></span>
+					<?php endif; ?>
+				</h1>
 				<p><?php echo esc_html( $vendor->description ); ?></p>
 				<p>
 					<?php

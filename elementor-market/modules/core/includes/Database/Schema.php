@@ -13,9 +13,28 @@ class Schema {
 
 		$sql = array();
 
+		$sql[] = "CREATE TABLE {$prefix}em_vendor_invites (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			code VARCHAR(64) NOT NULL,
+			label VARCHAR(191) NULL,
+			invited_email VARCHAR(191) NULL,
+			created_by BIGINT UNSIGNED NULL,
+			used_by BIGINT UNSIGNED NULL,
+			application_id BIGINT UNSIGNED NULL,
+			status VARCHAR(20) NOT NULL DEFAULT 'active',
+			expires_at DATETIME NULL,
+			used_at DATETIME NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY code (code),
+			KEY status (status)
+		) $charset;";
+
 		$sql[] = "CREATE TABLE {$prefix}em_vendor_applications (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			user_id BIGINT UNSIGNED NOT NULL,
+			invite_id BIGINT UNSIGNED NULL,
+			invite_code VARCHAR(64) NULL,
 			shop_name VARCHAR(191) NOT NULL DEFAULT '',
 			shop_slug VARCHAR(191) NOT NULL DEFAULT '',
 			description TEXT NULL,
@@ -31,7 +50,8 @@ class Schema {
 			updated_at DATETIME NOT NULL,
 			PRIMARY KEY (id),
 			KEY user_id (user_id),
-			KEY status (status)
+			KEY status (status),
+			KEY invite_id (invite_id)
 		) $charset;";
 
 		$sql[] = "CREATE TABLE {$prefix}em_vendors (
@@ -44,6 +64,7 @@ class Schema {
 			sheba VARCHAR(34) NULL,
 			avatar_id BIGINT UNSIGNED NULL,
 			commission_rate DECIMAL(5,2) NULL,
+			is_ultra TINYINT(1) NOT NULL DEFAULT 0,
 			status VARCHAR(20) NOT NULL DEFAULT 'active',
 			total_sales DECIMAL(18,2) NOT NULL DEFAULT 0,
 			total_orders INT UNSIGNED NOT NULL DEFAULT 0,
@@ -54,7 +75,8 @@ class Schema {
 			PRIMARY KEY (id),
 			UNIQUE KEY user_id (user_id),
 			UNIQUE KEY shop_slug (shop_slug),
-			KEY status (status)
+			KEY status (status),
+			KEY is_ultra (is_ultra)
 		) $charset;";
 
 		$sql[] = "CREATE TABLE {$prefix}em_wallets (

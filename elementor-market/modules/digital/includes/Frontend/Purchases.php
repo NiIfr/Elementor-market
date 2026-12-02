@@ -106,11 +106,6 @@ class Purchases {
 				<?php endif; ?>
 			</div>
 
-			<div class="em-panel" style="background:linear-gradient(160deg,#17171b,#2a151d);color:#fff;border:0;">
-				<h3 style="margin-top:0;color:var(--em-accent-soft);"><?php esc_html_e( 'طراح المنتور هستید؟', 'em-digital' ); ?></h3>
-				<p style="opacity:.8;"><?php esc_html_e( 'با ثبت‌نام فروشنده، قالب و کیت‌هایتان را بفروشید و تسویه دوره‌ای بگیرید.', 'em-digital' ); ?></p>
-				<a class="em-btn em-btn-primary" href="<?php echo esc_url( home_url( '/become-vendor/' ) ); ?>"><?php esc_html_e( 'ثبت‌نام فروشنده', 'em-digital' ); ?></a>
-			</div>
 		</div>
 		<?php
 		return ob_get_clean();

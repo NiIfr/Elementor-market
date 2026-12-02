@@ -25,7 +25,6 @@ $panel = em_is_panel_layout();
 				</div>
 				<div>
 					<p><a href="https://weblabs.ir" rel="noopener">weblabs.ir</a></p>
-					<p><a href="<?php echo esc_url( home_url( '/become-vendor/' ) ); ?>"><?php esc_html_e( 'ثبت‌نام فروشنده', 'elementor-market' ); ?></a></p>
 				</div>
 			</div>
 			<div class="em-footer-bottom">
