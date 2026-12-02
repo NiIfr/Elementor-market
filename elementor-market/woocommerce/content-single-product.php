@@ -72,10 +72,10 @@ if ( post_password_required() ) {
 			<h1 class="em-buybox__title"><?php the_title(); ?></h1>
 			<div class="em-buybox__vendor">
 				<span><?php echo esc_html( $vendor['name'] ); ?></span>
-				<?php if ( $vendor['verified'] ) : ?>
-					<span class="em-verified" title="<?php esc_attr_e( 'تایید شده', 'elementor-market' ); ?>">✓</span>
+				<?php if ( $vendor['verified'] || ! empty( $vendor['ultra'] ) ) : ?>
+					<span class="em-verified" title="<?php esc_attr_e( 'طراح اولترا', 'elementor-market' ); ?>" aria-label="<?php esc_attr_e( 'طراح اولترا', 'elementor-market' ); ?>">✓</span>
 				<?php endif; ?>
-				<?php if ( $vendor['ultra'] ) : ?>
+				<?php if ( ! empty( $vendor['ultra'] ) ) : ?>
 					<span class="em-ultra-badge"><?php esc_html_e( 'طراح اولترا', 'elementor-market' ); ?></span>
 				<?php endif; ?>
 			</div>

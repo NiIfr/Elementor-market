@@ -121,8 +121,8 @@ add_action(
 		$vendor = em_product_vendor_meta( $product->get_id() );
 		echo '<div class="em-card-vendor">';
 		echo '<span>' . esc_html( $vendor['name'] ) . '</span>';
-		if ( $vendor['verified'] ) {
-			echo '<span class="em-verified" title="' . esc_attr__( 'تایید شده', 'elementor-market' ) . '">✓</span>';
+		if ( ! empty( $vendor['verified'] ) || ! empty( $vendor['ultra'] ) ) {
+			echo '<span class="em-verified" title="' . esc_attr__( 'طراح اولترا', 'elementor-market' ) . '" aria-label="' . esc_attr__( 'طراح اولترا', 'elementor-market' ) . '">✓</span>';
 		}
 		echo '</div>';
 	},
