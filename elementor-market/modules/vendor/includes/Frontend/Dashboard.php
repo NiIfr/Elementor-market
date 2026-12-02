@@ -40,22 +40,28 @@ class Dashboard {
 			echo '<div class="em-notice is-' . esc_attr( $type ) . '">' . esc_html( rawurldecode( wp_unslash( $_GET['em_notice'] ) ) ) . '</div>'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		}
 		?>
-		<div class="em-dash-layout em-vendor-dashboard">
-			<div class="em-dash-head">
+		<div class="em-dash-layout em-vendor-panel em-vendor-dashboard">
+			<header class="em-dash-head">
 				<div>
-					<h2><?php esc_html_e( 'داشبورد فروش و درآمد', 'em-vendor' ); ?></h2>
-					<p style="margin:6px 0 0;color:var(--em-muted);">
+					<p class="em-dash-kicker"><?php esc_html_e( 'فروشنده / طراح', 'em-vendor' ); ?></p>
+					<h1><?php esc_html_e( 'پنل فروشنده', 'em-vendor' ); ?></h1>
+					<p class="em-dash-lead">
 						<?php echo esc_html( $vendor ? $vendor->shop_name : __( 'پنل فروشنده', 'em-vendor' ) ); ?>
-						<?php if ( $vendor ) : ?> · <span class="em-status is-published"><?php esc_html_e( 'فروشنده تایید شده', 'em-vendor' ); ?></span><?php endif; ?>
+						<?php if ( $vendor ) : ?>
+							· <span class="em-status is-published"><?php esc_html_e( 'فروشنده تایید شده', 'em-vendor' ); ?></span>
+						<?php endif; ?>
 						<?php if ( $vendor && ! empty( $vendor->is_ultra ) ) : ?>
 							· <span class="em-ultra-badge"><?php esc_html_e( 'طراح اولترا', 'em-vendor' ); ?></span>
 						<?php endif; ?>
 					</p>
 				</div>
-				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/wallet/' ) ); ?>"><?php esc_html_e( 'درخواست تسویه', 'em-vendor' ); ?></a>
-			</div>
+				<div class="em-dash-head__actions">
+					<a class="em-btn em-btn-primary" href="#em-vendor-submit-product"><?php esc_html_e( 'افزودن محصول', 'em-vendor' ); ?></a>
+					<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/wallet/' ) ); ?>"><?php esc_html_e( 'درخواست تسویه', 'em-vendor' ); ?></a>
+				</div>
+			</header>
 
-			<div class="em-stat-grid">
+			<div class="em-stat-grid em-stat-grid--4">
 				<div class="em-stat-card is-dark">
 					<span class="label"><?php esc_html_e( 'فروش کل', 'em-vendor' ); ?></span>
 					<span class="value"><?php echo esc_html( Helpers::money( $vendor->total_sales ?? 0 ) ); ?></span>
@@ -67,6 +73,7 @@ class Dashboard {
 				<div class="em-stat-card">
 					<span class="label"><?php esc_html_e( 'موجودی قابل برداشت', 'em-vendor' ); ?></span>
 					<span class="value"><?php echo esc_html( Helpers::money( $wallet->available ?? 0 ) ); ?></span>
+					<span class="em-stat-card__hint"><?php esc_html_e( 'آماده ثبت درخواست تسویه', 'em-vendor' ); ?></span>
 				</div>
 				<div class="em-stat-card">
 					<span class="label"><?php esc_html_e( 'رضایت خریداران', 'em-vendor' ); ?></span>
@@ -74,57 +81,71 @@ class Dashboard {
 				</div>
 			</div>
 
-			<div class="em-panel">
-				<h3 style="margin-top:0;"><?php esc_html_e( 'ارسال محصول جدید', 'em-vendor' ); ?></h3>
-				<p style="color:var(--em-muted);"><?php esc_html_e( 'محصول پس از ارسال در صف بررسی مدیر قرار می‌گیرد.', 'em-vendor' ); ?></p>
+			<?php if ( $vendor && ! empty( $vendor->is_ultra ) ) : ?>
+				<div class="em-panel em-ultra-callout" role="note">
+					<span class="em-verified" aria-hidden="true">✓</span>
+					<div>
+						<strong><?php esc_html_e( 'طراح اولترا', 'em-vendor' ); ?></strong>
+						<p><?php esc_html_e( 'نشان تأیید روی پروفایل و صفحات محصول شما نمایش داده می‌شود.', 'em-vendor' ); ?></p>
+					</div>
+				</div>
+			<?php endif; ?>
+
+			<div class="em-panel" id="em-vendor-submit-product">
+				<h2 class="em-panel__title"><?php esc_html_e( 'ارسال محصول جدید', 'em-vendor' ); ?></h2>
+				<p class="em-panel__lead"><?php esc_html_e( 'محصول پس از ارسال در صف بررسی مدیر قرار می‌گیرد.', 'em-vendor' ); ?></p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
 					<input type="hidden" name="action" value="em_vendor_submit_product" />
 					<?php wp_nonce_field( 'em_vendor_submit_product' ); ?>
 					<div class="em-form-row">
-						<label><?php esc_html_e( 'عنوان محصول', 'em-vendor' ); ?></label>
-						<input type="text" name="product_title" required />
+						<label for="em-product-title"><?php esc_html_e( 'عنوان محصول', 'em-vendor' ); ?></label>
+						<input id="em-product-title" type="text" name="product_title" required />
 					</div>
 					<div class="em-form-grid-2">
 						<div class="em-form-row">
-							<label><?php esc_html_e( 'نوع', 'em-vendor' ); ?></label>
-							<select name="product_type" required>
+							<label for="em-product-type"><?php esc_html_e( 'نوع', 'em-vendor' ); ?></label>
+							<select id="em-product-type" name="product_type" required>
 								<?php foreach ( $types as $key => $label ) : ?>
 									<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</div>
 						<div class="em-form-row">
-							<label><?php esc_html_e( 'قیمت (تومان) — ۰ = رایگان', 'em-vendor' ); ?></label>
-							<input type="number" name="product_price" min="0" step="1000" value="0" required />
+							<label for="em-product-price"><?php esc_html_e( 'قیمت (تومان) — ۰ = رایگان', 'em-vendor' ); ?></label>
+							<input id="em-product-price" type="number" name="product_price" min="0" step="1000" value="0" required />
 						</div>
 					</div>
 					<div class="em-form-row">
-						<label><?php esc_html_e( 'توضیحات', 'em-vendor' ); ?></label>
-						<textarea name="product_content" rows="5" required></textarea>
+						<label for="em-product-content"><?php esc_html_e( 'توضیحات', 'em-vendor' ); ?></label>
+						<textarea id="em-product-content" name="product_content" rows="5" required></textarea>
 					</div>
 					<div class="em-form-grid-2">
 						<div class="em-form-row">
-							<label><?php esc_html_e( 'لینک دمو (اختیاری)', 'em-vendor' ); ?></label>
-							<input type="url" name="demo_url" />
+							<label for="em-demo-url"><?php esc_html_e( 'لینک دمو (اختیاری)', 'em-vendor' ); ?></label>
+							<input id="em-demo-url" type="url" name="demo_url" />
 						</div>
 						<div class="em-form-row">
-							<label><?php esc_html_e( 'نسخه اولیه', 'em-vendor' ); ?></label>
-							<input type="text" name="version" placeholder="1.0.0" value="1.0.0" />
+							<label for="em-product-version"><?php esc_html_e( 'نسخه اولیه', 'em-vendor' ); ?></label>
+							<input id="em-product-version" type="text" name="version" placeholder="1.0.0" value="1.0.0" />
 						</div>
 					</div>
 					<div class="em-form-row">
-						<label><?php esc_html_e( 'فایل محصول (اختیاری)', 'em-vendor' ); ?></label>
-						<input type="file" name="product_file" />
+						<label for="em-product-file"><?php esc_html_e( 'فایل محصول (اختیاری)', 'em-vendor' ); ?></label>
+						<input id="em-product-file" type="file" name="product_file" />
 					</div>
 					<button type="submit" class="em-btn em-btn-primary"><?php esc_html_e( 'ارسال برای بررسی', 'em-vendor' ); ?></button>
 				</form>
 			</div>
 
 			<div class="em-panel">
-				<h3 style="margin-top:0;"><?php esc_html_e( 'محصولات و صف بررسی', 'em-vendor' ); ?></h3>
+				<div class="em-panel__head-row">
+					<h2 class="em-panel__title"><?php esc_html_e( 'محصولات من', 'em-vendor' ); ?></h2>
+					<span class="em-chip"><?php echo esc_html( (string) count( $products ) ); ?></span>
+				</div>
 				<?php if ( empty( $products ) ) : ?>
 					<p><?php esc_html_e( 'هنوز محصولی ثبت نکرده‌اید.', 'em-vendor' ); ?></p>
 				<?php else : ?>
+					<div class="em-vendor-product-list">
 					<?php foreach ( $products as $p ) :
 						$status = get_post_status( $p );
 						$badge  = 'publish' === $status ? 'is-published' : ( 'pending' === $status ? 'is-pending' : 'is-accent' );
@@ -136,13 +157,29 @@ class Dashboard {
 						$label  = $labels[ $status ] ?? $status;
 						$type   = get_post_meta( $p->ID, '_em_product_type', true );
 						$reason = get_post_meta( $p->ID, '_em_revision_reason', true );
+						$price  = get_post_meta( $p->ID, '_price', true );
+						$thumb  = get_the_post_thumbnail( $p->ID, 'thumbnail', array( 'class' => 'em-vendor-product__img' ) );
 						?>
-						<div class="em-list-row" style="align-items:flex-start;flex-wrap:wrap;">
-							<div style="flex:1;min-width:220px;">
-								<strong><?php echo esc_html( get_the_title( $p ) ); ?></strong>
-								<div style="color:var(--em-muted);font-size:.86rem;">
-									<?php echo esc_html( $types[ $type ] ?? $type ); ?>
-									· <span class="em-status <?php echo esc_attr( $badge ); ?>"><?php echo esc_html( $label ); ?></span>
+						<article class="em-vendor-product">
+							<div class="em-vendor-product__media" aria-hidden="true">
+								<?php
+								if ( $thumb ) {
+									echo $thumb; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								} else {
+									echo '<span class="em-media-placeholder em-vendor-product__ph"></span>';
+								}
+								?>
+							</div>
+							<div class="em-vendor-product__body">
+								<div class="em-vendor-product__title-row">
+									<strong><?php echo esc_html( get_the_title( $p ) ); ?></strong>
+									<span class="em-status <?php echo esc_attr( $badge ); ?>"><?php echo esc_html( $label ); ?></span>
+								</div>
+								<div class="em-vendor-product__meta">
+									<span><?php echo esc_html( $types[ $type ] ?? $type ); ?></span>
+									<?php if ( '' !== $price && null !== $price ) : ?>
+										<span><?php echo esc_html( Helpers::money( $price ) ); ?></span>
+									<?php endif; ?>
 								</div>
 								<?php if ( $reason ) : ?>
 									<div class="em-notice is-info" style="margin-top:8px;">
@@ -150,22 +187,26 @@ class Dashboard {
 										<?php echo esc_html( $reason ); ?>
 									</div>
 								<?php endif; ?>
-								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" style="margin-top:10px;display:grid;gap:8px;max-width:420px;">
+								<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data" class="em-vendor-version-form">
 									<input type="hidden" name="action" value="em_vendor_add_version" />
 									<input type="hidden" name="product_id" value="<?php echo esc_attr( $p->ID ); ?>" />
 									<?php wp_nonce_field( 'em_vendor_add_version_' . $p->ID ); ?>
-									<input type="text" name="version" placeholder="<?php esc_attr_e( 'نسخه جدید مثلاً 1.1.0', 'em-vendor' ); ?>" required />
-									<textarea name="changelog" rows="2" placeholder="<?php esc_attr_e( 'تغییرات نسخه', 'em-vendor' ); ?>"></textarea>
-									<input type="file" name="version_file" />
+									<label class="screen-reader-text" for="em-ver-<?php echo esc_attr( $p->ID ); ?>"><?php esc_html_e( 'نسخه جدید', 'em-vendor' ); ?></label>
+									<input id="em-ver-<?php echo esc_attr( $p->ID ); ?>" type="text" name="version" placeholder="<?php esc_attr_e( 'نسخه جدید مثلاً 1.1.0', 'em-vendor' ); ?>" required />
+									<label class="screen-reader-text" for="em-chg-<?php echo esc_attr( $p->ID ); ?>"><?php esc_html_e( 'تغییرات نسخه', 'em-vendor' ); ?></label>
+									<textarea id="em-chg-<?php echo esc_attr( $p->ID ); ?>" name="changelog" rows="2" placeholder="<?php esc_attr_e( 'تغییرات نسخه', 'em-vendor' ); ?>"></textarea>
+									<label class="screen-reader-text" for="em-file-<?php echo esc_attr( $p->ID ); ?>"><?php esc_html_e( 'فایل نسخه', 'em-vendor' ); ?></label>
+									<input id="em-file-<?php echo esc_attr( $p->ID ); ?>" type="file" name="version_file" />
 									<button type="submit" class="em-btn em-btn-soft em-btn-sm"><?php esc_html_e( 'ثبت نسخه جدید', 'em-vendor' ); ?></button>
 								</form>
 							</div>
-						</div>
+						</article>
 					<?php endforeach; ?>
+					</div>
 				<?php endif; ?>
 			</div>
 
-			<div style="display:flex;gap:8px;flex-wrap:wrap;">
+			<div class="em-dash-foot-actions">
 				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/my-downloads/' ) ); ?>"><?php esc_html_e( 'سوییچ به پنل خریدار', 'em-vendor' ); ?></a>
 				<a class="em-btn em-btn-ghost" href="<?php echo esc_url( home_url( '/support/' ) ); ?>"><?php esc_html_e( 'تیکت‌های خریداران', 'em-vendor' ); ?></a>
 			</div>
