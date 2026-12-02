@@ -2,6 +2,7 @@
 namespace EM\Digital\Frontend;
 
 use EM\Digital\Download\SecureDownload;
+use EM\Digital\Download\FreeGrants;
 use EM\Digital\Admin\Versions;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,13 +18,13 @@ class Purchases {
 		}
 
 		$user_id = get_current_user_id();
-		$orders  = wc_get_orders(
+		$orders  = function_exists( 'wc_get_orders' ) ? wc_get_orders(
 			array(
 				'customer_id' => $user_id,
 				'status'      => array( 'wc-completed', 'wc-processing' ),
 				'limit'       => 50,
 			)
-		);
+		) : array();
 
 		$items = array();
 		foreach ( $orders as $order ) {
@@ -33,6 +34,7 @@ class Purchases {
 					'product_id' => $pid,
 					'title'      => $item->get_name(),
 					'order_id'   => $order->get_id(),
+					'source'     => 'purchase',
 				);
 			}
 			$granted = $order->get_meta( '_em_bundle_granted' );
@@ -43,10 +45,24 @@ class Purchases {
 							'product_id' => $pid,
 							'title'      => get_the_title( $pid ),
 							'order_id'   => $order->get_id(),
+							'source'     => 'bundle',
 						);
 					}
 				}
 			}
+		}
+
+		foreach ( FreeGrants::for_user( $user_id ) as $grant ) {
+			$pid = (int) $grant->product_id;
+			if ( isset( $items[ $pid ] ) ) {
+				continue;
+			}
+			$items[ $pid ] = array(
+				'product_id' => $pid,
+				'title'      => get_the_title( $pid ),
+				'order_id'   => 0,
+				'source'     => 'free',
+			);
 		}
 
 		$license_count = 0;
@@ -79,7 +95,7 @@ class Purchases {
 
 			<div class="em-panel">
 				<?php if ( empty( $items ) ) : ?>
-					<p><?php esc_html_e( 'خریدی ثبت نشده است.', 'em-digital' ); ?></p>
+					<p><?php esc_html_e( 'هنوز دانلود یا خریدی ثبت نشده است.', 'em-digital' ); ?></p>
 				<?php else : ?>
 					<?php foreach ( $items as $row ) :
 						$ver = Versions::current( $row['product_id'] );
@@ -89,6 +105,10 @@ class Purchases {
 								<strong><?php echo esc_html( $row['title'] ); ?></strong>
 								<div style="color:var(--em-muted);font-size:.86rem;margin:4px 0 8px;">
 									<?php
+									if ( ! empty( $row['source'] ) && 'free' === $row['source'] ) {
+										esc_html_e( 'دریافت رایگان', 'em-digital' );
+										echo ' · ';
+									}
 									if ( $ver ) {
 										printf( esc_html__( 'نسخه %s', 'em-digital' ), esc_html( $ver->version ) );
 									} else {

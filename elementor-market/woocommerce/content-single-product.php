@@ -92,9 +92,15 @@ if ( post_password_required() ) {
 
 			<div class="em-buybox__actions">
 				<?php if ( $is_free ) : ?>
-					<a class="em-btn em-btn-success" href="<?php echo esc_url( home_url( '/my-downloads/' ) ); ?>">
-						<?php esc_html_e( 'دانلود رایگان', 'elementor-market' ); ?>
-					</a>
+					<?php if ( class_exists( 'EM\\Digital\\Download\\FreeGrants' ) ) : ?>
+						<a class="em-btn em-btn-success" href="<?php echo esc_url( \EM\Digital\Download\FreeGrants::claim_url( $id ) ); ?>">
+							<?php esc_html_e( 'دانلود رایگان', 'elementor-market' ); ?>
+						</a>
+					<?php else : ?>
+						<a class="em-btn em-btn-success" href="<?php echo esc_url( home_url( '/my-downloads/' ) ); ?>">
+							<?php esc_html_e( 'دانلود رایگان', 'elementor-market' ); ?>
+						</a>
+					<?php endif; ?>
 				<?php else : ?>
 					<?php woocommerce_template_single_add_to_cart(); ?>
 				<?php endif; ?>

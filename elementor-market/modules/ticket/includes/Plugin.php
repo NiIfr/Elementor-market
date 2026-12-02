@@ -16,6 +16,7 @@ class Plugin {
 	public function init() {
 		Departments\Repository::class;
 		TicketService::init();
+		Support::init();
 		Admin\Tickets::init();
 		Frontend\Shortcodes::init();
 	}

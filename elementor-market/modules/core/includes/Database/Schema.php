@@ -157,6 +157,33 @@ class Schema {
 			KEY order_id (order_id)
 		) $charset;";
 
+		$sql[] = "CREATE TABLE {$prefix}em_free_grants (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			product_id BIGINT UNSIGNED NOT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY uniq_user_product (user_id, product_id),
+			KEY product_id (product_id)
+		) $charset;";
+
+		$sql[] = "CREATE TABLE {$prefix}em_support_renewals (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			order_id BIGINT UNSIGNED NOT NULL,
+			order_item_id BIGINT UNSIGNED NULL,
+			product_id BIGINT UNSIGNED NOT NULL,
+			payment_event_id VARCHAR(64) NOT NULL,
+			months INT UNSIGNED NOT NULL DEFAULT 6,
+			support_until DATETIME NOT NULL,
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY uniq_payment_event (payment_event_id),
+			KEY user_id (user_id),
+			KEY product_id (product_id),
+			KEY order_id (order_id)
+		) $charset;";
+
 		$sql[] = "CREATE TABLE {$prefix}em_download_logs (
 			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 			user_id BIGINT UNSIGNED NOT NULL,

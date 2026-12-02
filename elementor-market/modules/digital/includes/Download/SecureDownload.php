@@ -30,6 +30,9 @@ class SecureDownload {
 		if ( Reviews::user_purchased_product( $user_id, $product_id ) ) {
 			return true;
 		}
+		if ( class_exists( __NAMESPACE__ . '\\FreeGrants' ) && FreeGrants::has_grant( $user_id, $product_id ) ) {
+			return true;
+		}
 
 		// Bundle access: purchased a pack containing this product.
 		if ( ! function_exists( 'wc_get_orders' ) ) {

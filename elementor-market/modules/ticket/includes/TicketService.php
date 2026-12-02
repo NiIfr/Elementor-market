@@ -37,9 +37,28 @@ class TicketService {
 			return new \WP_Error( 'required', __( 'موضوع و پیام الزامی است.', 'em-ticket' ) );
 		}
 
-		$vendor_id = null;
 		$dep       = Departments::get( $department_id );
-		if ( $product_id && $dep && 'vendor' === $dep->slug ) {
+		$vendor_id = null;
+
+		// Product / vendor tickets require server-side ownership + support checks.
+		// Public market departments (sales, technical, finance, license) stay independent.
+		$needs_product_gate = $dep && in_array( $dep->slug, array( 'vendor' ), true );
+		if ( $needs_product_gate || $product_id || $order_id ) {
+			if ( $needs_product_gate && ( ! $product_id || ! $order_id ) ) {
+				return new \WP_Error( 'product_ticket', __( 'برای تیکت محصول، سفارش و محصول الزامی است.', 'em-ticket' ) );
+			}
+			if ( $product_id || $order_id ) {
+				$check = self::assert_product_ticket_access( $user_id, $order_id, $product_id );
+				if ( is_wp_error( $check ) ) {
+					return $check;
+				}
+				$vendor_id = $check['vendor_id'];
+				$order_id  = $check['order_id'];
+				$product_id = $check['product_id'];
+			}
+		}
+
+		if ( $product_id && $dep && 'vendor' === $dep->slug && ! $vendor_id ) {
 			$vendor_id = ProductTypes::vendor_id_for_product( $product_id );
 		}
 
@@ -65,6 +84,51 @@ class TicketService {
 		self::add_reply( $ticket_id, $user_id, $message, false );
 		AuditLog::record( 'ticket_created', 'ticket', $ticket_id, $subject );
 		return $ticket_id;
+	}
+
+	/**
+	 * Verify order ownership, product-in-order, seller match, support validity.
+	 *
+	 * @param int $user_id    Buyer.
+	 * @param int $order_id   Order ID.
+	 * @param int $product_id Product ID.
+	 * @return array|\WP_Error
+	 */
+	public static function assert_product_ticket_access( $user_id, $order_id, $product_id ) {
+		if ( ! function_exists( 'wc_get_order' ) ) {
+			return new \WP_Error( 'woocommerce', __( 'ووکامرس در دسترس نیست.', 'em-ticket' ) );
+		}
+
+		$order = $order_id ? wc_get_order( $order_id ) : null;
+		if ( ! $order || (int) $order->get_user_id() !== (int) $user_id ) {
+			return new \WP_Error( 'order_owner', __( 'مالکیت این سفارش برای شما تأیید نشد.', 'em-ticket' ) );
+		}
+
+		$found_item = null;
+		foreach ( $order->get_items() as $item ) {
+			if ( (int) $item->get_product_id() === (int) $product_id ) {
+				$found_item = $item;
+				break;
+			}
+		}
+		if ( ! $found_item ) {
+			return new \WP_Error( 'product_order', __( 'این محصول در سفارش انتخاب‌شده نیست.', 'em-ticket' ) );
+		}
+
+		$vendor_id = ProductTypes::vendor_id_for_product( $product_id );
+		if ( ! $vendor_id ) {
+			return new \WP_Error( 'vendor', __( 'فروشنده محصول یافت نشد.', 'em-ticket' ) );
+		}
+
+		if ( class_exists( __NAMESPACE__ . '\\Support' ) && ! Support::is_support_valid( $user_id, $product_id ) ) {
+			return new \WP_Error( 'support_expired', __( 'اعتبار پشتیبانی این محصول به پایان رسیده است.', 'em-ticket' ) );
+		}
+
+		return array(
+			'order_id'   => (int) $order_id,
+			'product_id' => (int) $product_id,
+			'vendor_id'  => (int) $vendor_id,
+		);
 	}
 
 	public static function add_reply( $ticket_id, $user_id, $message, $is_staff = false, $attachments = array() ) {

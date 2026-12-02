@@ -150,7 +150,10 @@ add_action(
 			echo '<a class="em-btn em-btn-soft em-btn-sm" href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html__( 'مشاهده', 'elementor-market' ) . '</a>';
 		}
 		if ( $is_free ) {
-			echo '<a class="em-btn em-btn-success em-btn-sm" href="' . esc_url( get_permalink( $id ) ) . '">' . esc_html__( 'دانلود رایگان', 'elementor-market' ) . '</a>';
+			$free_url = class_exists( 'EM\\Digital\\Download\\FreeGrants' )
+				? \EM\Digital\Download\FreeGrants::claim_url( $id )
+				: get_permalink( $id );
+			echo '<a class="em-btn em-btn-success em-btn-sm" href="' . esc_url( $free_url ) . '">' . esc_html__( 'دانلود رایگان', 'elementor-market' ) . '</a>';
 		}
 		echo '</div>';
 	},

@@ -16,6 +16,7 @@ class Plugin {
 	public function init() {
 		Admin\Versions::init();
 		Download\SecureDownload::init();
+		Download\FreeGrants::init();
 		Frontend\Purchases::init();
 		Frontend\ProductDisplay::init();
 	}
