@@ -1,19 +1,30 @@
-# License bridge — provider dependency
+# License system (built-in LocalProvider)
 
-## Status in this repository
+## Model
+- **One license key per purchased product line** (`order_item_id` unique).
+- **Plugin & theme** products require a license by default (`_em_product_type` ∈ plugin|theme).
+- **Kit / file / pack** do not, unless `_em_license_enabled` is checked.
+- Activations are **domain-bound** with `max_activations` (default 1, overridable per product via `_em_license_max_activations`).
 
-- Contract: `ProviderInterface` + filter `em_license_provider`
-- Default: `NullProvider` (no-op issue / empty list / validate error)
-- Hooks: order completed → `issue_for_order`, product checkbox `_em_license_enabled`, shortcode `[em_my_licenses]`, REST `em/v1/license/validate`
+## Files
+- `LicenseService.php` — issue / activate / deactivate / status
+- `LocalProvider.php` — default `ProviderInterface` implementation
+- `Client.php` — sample REST client for distributed products
+- `Hooks.php` — Woo issue hooks, product fields, `[em_my_licenses]`, REST, domain release
+- `Bridge.php` — provider filter `em_license_provider` (defaults to LocalProvider)
 
-## Missing for a complete connection
+## REST (`/wp-json/em/v1/`)
+- `POST /license/activate` `{ license, domain, slug }`
+- `POST /license/deactivate` `{ license, domain }`
+- `GET /license/status?license=&domain=&slug=`
+- `POST /license/validate` (legacy; uses provider validate)
 
-No concrete license provider implementation and **no vendor/provider documentation** are present in this source tree.
+## DB
+- Table `{prefix}em_licenses` (schema version **1.1.5**)
 
-To finish:
+## Override
+External providers can still replace LocalProvider:
 
-1. Supply provider docs / SDK for the chosen license issuer.
-2. Implement `ProviderInterface` and register via `add_filter( 'em_license_provider', … )`.
-3. Confirm issue-on-purchase and validate REST against that provider’s API.
-
-Until then, license issuance remains a stub in source only.
+```php
+add_filter( 'em_license_provider', fn() => new MyProvider() );
+```

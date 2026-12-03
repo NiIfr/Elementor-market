@@ -70,6 +70,11 @@ class ProductTypes {
 		update_post_meta( $post_id, '_em_product_type', $type );
 		update_post_meta( $post_id, '_em_demo_url', $demo );
 		update_post_meta( $post_id, '_em_vendor_id', $vid );
+
+		// Plugin/theme products default to license-required when meta was never set.
+		if ( in_array( $type, array( 'plugin', 'theme' ), true ) && ! metadata_exists( 'post', $post_id, '_em_license_enabled' ) ) {
+			update_post_meta( $post_id, '_em_license_enabled', 1 );
+		}
 	}
 
 	public static function woo_fields() {

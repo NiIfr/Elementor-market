@@ -277,6 +277,27 @@ class Schema {
 			KEY created_at (created_at)
 		) $charset;";
 
+		// One license key per purchased plugin/theme order item (DB 1.1.5+).
+		$sql[] = "CREATE TABLE {$prefix}em_licenses (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			user_id BIGINT UNSIGNED NOT NULL,
+			product_id BIGINT UNSIGNED NOT NULL,
+			order_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+			order_item_id BIGINT UNSIGNED NOT NULL,
+			license_key VARCHAR(64) NOT NULL,
+			product_slug VARCHAR(191) NULL,
+			max_activations SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+			activations LONGTEXT NULL,
+			status VARCHAR(20) NOT NULL DEFAULT 'active',
+			created_at DATETIME NOT NULL,
+			PRIMARY KEY (id),
+			UNIQUE KEY license_key (license_key),
+			UNIQUE KEY uniq_order_item (order_item_id),
+			KEY user_id (user_id),
+			KEY product_id (product_id),
+			KEY status (status)
+		) $charset;";
+
 		foreach ( $sql as $statement ) {
 			dbDelta( $statement );
 		}
