@@ -4,9 +4,9 @@ namespace EM\LicenseBridge;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Contract for external license plugins.
+ * Contract for license providers (built-in LocalProvider or an external plugin).
  *
- * Implement and register via:
+ * Override via:
  *   add_filter( 'em_license_provider', fn() => new MyProvider() );
  */
 interface ProviderInterface {
@@ -44,13 +44,16 @@ interface ProviderInterface {
 	public function validate( $key, $context = array() );
 }
 
+/**
+ * @deprecated Kept for backwards compatibility; LocalProvider is the default.
+ */
 class NullProvider implements ProviderInterface {
 	public function is_enabled_for_product( $product_id ) {
-		return (bool) get_post_meta( $product_id, '_em_license_enabled', true );
+		return LicenseService::product_requires_license( $product_id );
 	}
 
 	public function issue_for_order( $order ) {
-		// No-op until real provider is connected.
+		// No-op.
 	}
 
 	public function get_user_licenses( $user_id ) {
@@ -68,9 +71,16 @@ class Bridge {
 
 	public static function provider() {
 		if ( null === self::$provider ) {
-			$provided = apply_filters( 'em_license_provider', null );
-			self::$provider = $provided instanceof ProviderInterface ? $provided : new NullProvider();
+			$provided         = apply_filters( 'em_license_provider', null );
+			self::$provider = $provided instanceof ProviderInterface ? $provided : new LocalProvider();
 		}
 		return self::$provider;
+	}
+
+	/**
+	 * Reset cached provider (tests).
+	 */
+	public static function reset_provider() {
+		self::$provider = null;
 	}
 }
