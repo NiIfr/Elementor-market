@@ -8,30 +8,20 @@
 
 defined( 'ABSPATH' ) || exit;
 get_header();
-
-$mode = isset( $_GET['as'] ) ? sanitize_key( wp_unslash( $_GET['as'] ) ) : 'buyer';
-if ( ! in_array( $mode, array( 'buyer', 'seller' ), true ) ) {
-	$mode = 'buyer';
-}
 ?>
 <div class="em-auth-wrap">
 	<div class="em-auth-card">
 		<div class="em-auth-form">
 			<div class="em-auth-tabs">
-				<a class="is-active" href="<?php echo esc_url( add_query_arg( 'as', 'buyer' ) ); ?>"><?php esc_html_e( 'ثبت‌نام / ورود', 'elementor-market' ); ?></a>
+				<span class="is-active"><?php esc_html_e( 'ورود / ثبت‌نام', 'elementor-market' ); ?></span>
 			</div>
 
-			<?php if ( is_user_logged_in() ) : ?>
-				<div class="em-notice is-success"><?php esc_html_e( 'وارد شده‌اید.', 'elementor-market' ); ?></div>
-				<p>
-					<a class="em-btn em-btn-primary" href="<?php echo esc_url( home_url( '/my-downloads/' ) ); ?>"><?php esc_html_e( 'رفتن به پنل خریدار', 'elementor-market' ); ?></a>
-				</p>
-			<?php else : ?>
-				<?php if ( 'buyer' === $mode ) : ?>
-					<?php echo do_shortcode( '[woocommerce_my_account]' ); ?>
-				<?php endif; ?>
-				<div class="em-entry-content"><?php the_content(); ?></div>
-			<?php endif; ?>
+			<?php
+			if ( function_exists( 'em_auth_render_form' ) ) {
+				echo em_auth_render_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in renderer.
+			}
+			?>
+			<div class="em-entry-content"><?php the_content(); ?></div>
 		</div>
 		<div class="em-auth-brand">
 			<div>
@@ -40,7 +30,7 @@ if ( ! in_array( $mode, array( 'buyer', 'seller' ), true ) ) {
 					<span class="em-brand-text"><strong>المنتور مارکت</strong><span>elementor-market.ir</span></span>
 				</div>
 				<h2 style="margin:0 0 12px;font-size:1.7rem;line-height:1.35;"><?php esc_html_e( 'به جمع طراحان و خریداران المنتور بپیوندید', 'elementor-market' ); ?></h2>
-				<p style="opacity:.8;"><?php esc_html_e( 'با یک حساب، قالب را آنی دانلود کنید یا به‌عنوان فروشنده تا ۸۰٪ درآمد داشته باشید.', 'elementor-market' ); ?></p>
+				<p style="opacity:.8;"><?php esc_html_e( 'با ایمیل یا موبایل و کد یک‌بارمصرف وارد شوید؛ دانلود آنی یا فروش تا ۸۰٪ درآمد.', 'elementor-market' ); ?></p>
 			</div>
 			<div class="em-seller-cta" style="margin-top:24px;">
 				<h3><?php esc_html_e( 'ویژه فروشندگان', 'elementor-market' ); ?></h3>

@@ -18,6 +18,11 @@ class Settings {
 		register_setting( 'em_settings', 'em_payout_interval_days' );
 		register_setting( 'em_settings', 'em_currency_label' );
 		register_setting( 'em_settings', 'em_sms_enabled' );
+		register_setting( 'em_settings', 'em_sms_provider' );
+		register_setting( 'em_settings', 'em_sms_api_key' );
+		register_setting( 'em_settings', 'em_sms_line_number' );
+		register_setting( 'em_settings', 'em_sms_pattern_code' );
+		register_setting( 'em_settings', 'em_sms_pattern_var' );
 		register_setting( 'em_settings', 'em_site_name' );
 	}
 
@@ -34,6 +39,11 @@ class Settings {
 			'payout_interval_days' => 'int',
 			'currency_label'       => 'text',
 			'sms_enabled'          => 'int',
+			'sms_provider'         => 'text',
+			'sms_api_key'          => 'secret',
+			'sms_line_number'      => 'text',
+			'sms_pattern_code'     => 'text',
+			'sms_pattern_var'      => 'text',
 			'site_name'            => 'text',
 		);
 
@@ -41,6 +51,13 @@ class Settings {
 			$raw = isset( $_POST[ 'em_' . $key ] ) ? wp_unslash( $_POST[ 'em_' . $key ] ) : '';
 			if ( 'sms_enabled' === $key ) {
 				$value = isset( $_POST['em_sms_enabled'] ) ? 1 : 0;
+			} elseif ( 'secret' === $type ) {
+				$value = sanitize_text_field( $raw );
+				if ( '' === $value ) {
+					continue; // Keep existing API key when field left blank.
+				}
+			} elseif ( 'sms_provider' === $key ) {
+				$value = in_array( sanitize_key( $raw ), array( 'ippanel', 'faraz' ), true ) ? sanitize_key( $raw ) : 'ippanel';
 			} elseif ( 'float' === $type ) {
 				$value = (float) $raw;
 			} elseif ( 'int' === $type ) {
