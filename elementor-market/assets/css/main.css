@@ -1,3 +1,11 @@
+@font-face {
+	font-family: "Yekan Bakh FaNum";
+	src: url("../fonts/YekanBakhFaNum-VF.woff") format("woff");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
 :root {
 	--em-bg: #faf7f4;
 	--em-bg-soft: #f5f0eb;
@@ -29,7 +37,7 @@
 	--em-radius-pill: 999px;
 	--em-shadow: 0 16px 36px rgba(28, 27, 31, 0.07);
 	--em-shadow-soft: 0 8px 22px rgba(120, 0, 38, 0.06);
-	--em-font: "Vazirmatn", "Tahoma", sans-serif;
+	--em-font: "Yekan Bakh FaNum", "Yekan Bakh", "Vazirmatn", "Tahoma", sans-serif;
 	--em-sidebar-w: 280px;
 	--em-glass: rgba(255, 255, 255, 0.78);
 	--em-max: 1180px;
@@ -1142,7 +1150,7 @@ ul.products li.product .price .woocommerce-Price-amount:only-child {
 
 .em-auth-tabs {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: 1fr;
 	gap: 6px;
 	padding: 5px;
 	background: #fff;
@@ -1151,7 +1159,8 @@ ul.products li.product .price .woocommerce-Price-amount:only-child {
 	margin-bottom: 18px;
 }
 
-.em-auth-tabs a {
+.em-auth-tabs a,
+.em-auth-tabs span {
 	text-align: center;
 	padding: 10px 12px;
 	border-radius: var(--em-radius-pill);
@@ -1160,9 +1169,61 @@ ul.products li.product .price .woocommerce-Price-amount:only-child {
 	text-decoration: none !important;
 }
 
-.em-auth-tabs a.is-active {
+.em-auth-tabs a.is-active,
+.em-auth-tabs span.is-active {
 	background: var(--em-ink-strong);
 	color: #fff;
+}
+
+.em-auth-otp__title {
+	margin: 0 0 8px;
+	font-size: 1.35rem;
+	font-weight: 800;
+	letter-spacing: -0.02em;
+}
+
+.em-auth-otp__lead,
+.em-auth-otp__hint {
+	margin: 0 0 16px;
+	color: var(--em-muted);
+	font-size: 0.95rem;
+}
+
+.em-auth-otp__alert {
+	margin-bottom: 14px;
+	padding: 10px 12px;
+	border-radius: 12px;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.em-auth-otp__alert.is-error {
+	background: var(--em-danger-soft);
+	color: var(--em-danger);
+}
+
+.em-auth-otp__alert.is-success {
+	background: var(--em-success-soft);
+	color: var(--em-success);
+}
+
+.em-auth-otp__toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 12px;
+}
+
+.em-auth-otp input[dir="ltr"] {
+	letter-spacing: 0.04em;
+	text-align: left;
+}
+
+#em-auth-code {
+	font-size: 1.25rem;
+	letter-spacing: 0.35em;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
 }
 
 .em-form-row { margin-bottom: 14px; }

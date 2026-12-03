@@ -42,8 +42,9 @@ if ( isset( $_GET['em_notice'] ) ) {
 				<td>
 					<label>
 						<input name="em_sms_enabled" id="em_sms_enabled" type="checkbox" value="1" <?php checked( (int) Helpers::option( 'sms_enabled', 0 ), 1 ); ?> />
-						<?php esc_html_e( 'ارسال پیامک برای رویدادهای مهم (نیاز به درگاه پیامک)', 'em-core' ); ?>
+						<?php esc_html_e( 'ارسال پیامک OTP ورود و رویدادهای مهم (نیاز به فیلتر em_send_sms)', 'em-core' ); ?>
 					</label>
+					<p class="description"><?php esc_html_e( 'ورود با ایمیل همیشه فعال است. ورود با موبایل پس از فعال‌سازی SMS و اتصال درگاه از طریق فیلتر em_send_sms کار می‌کند. برای تست محلی می‌توانید EM_OTP_DEBUG را در wp-config تعریف کنید.', 'em-core' ); ?></p>
 				</td>
 			</tr>
 		</table>
