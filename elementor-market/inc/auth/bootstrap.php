@@ -8,6 +8,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/otp.php';
+require_once __DIR__ . '/sms-ippanel.php';
 require_once __DIR__ . '/ajax.php';
 
 /**

@@ -42,9 +42,47 @@ if ( isset( $_GET['em_notice'] ) ) {
 				<td>
 					<label>
 						<input name="em_sms_enabled" id="em_sms_enabled" type="checkbox" value="1" <?php checked( (int) Helpers::option( 'sms_enabled', 0 ), 1 ); ?> />
-						<?php esc_html_e( 'ارسال پیامک OTP ورود و رویدادهای مهم (نیاز به فیلتر em_send_sms)', 'em-core' ); ?>
+						<?php esc_html_e( 'ارسال پیامک OTP ورود با فراز اس‌ام‌اس / IPPanel', 'em-core' ); ?>
 					</label>
-					<p class="description"><?php esc_html_e( 'ورود با ایمیل همیشه فعال است. ورود با موبایل پس از فعال‌سازی SMS و اتصال درگاه از طریق فیلتر em_send_sms کار می‌کند. برای تست محلی می‌توانید EM_OTP_DEBUG را در wp-config تعریف کنید.', 'em-core' ); ?></p>
+					<p class="description"><?php esc_html_e( 'ورود با ایمیل همیشه فعال است. برای موبایل، پترن OTP را در پنل پیامک بسازید و تنظیمات زیر را پر کنید.', 'em-core' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><label for="em_sms_provider"><?php esc_html_e( 'درگاه پیامک', 'em-core' ); ?></label></th>
+				<td>
+					<select name="em_sms_provider" id="em_sms_provider">
+						<option value="ippanel" <?php selected( Helpers::option( 'sms_provider', 'ippanel' ), 'ippanel' ); ?>><?php esc_html_e( 'IPPanel Edge (پیشنهادی — فراز / آی‌پی‌پنل)', 'em-core' ); ?></option>
+						<option value="faraz" <?php selected( Helpers::option( 'sms_provider', 'ippanel' ), 'faraz' ); ?>><?php esc_html_e( 'فراز اس‌ام‌اس (api.iranpayamak.com)', 'em-core' ); ?></option>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<th><label for="em_sms_api_key"><?php esc_html_e( 'کلید API / توکن', 'em-core' ); ?></label></th>
+				<td>
+					<?php $has_key = (string) Helpers::option( 'sms_api_key', '' ) !== ''; ?>
+					<input name="em_sms_api_key" id="em_sms_api_key" type="password" class="regular-text" value="" autocomplete="new-password" placeholder="<?php echo $has_key ? esc_attr__( 'ذخیره شده — برای تغییر، کلید جدید وارد کنید', 'em-core' ) : ''; ?>" />
+					<p class="description"><?php esc_html_e( 'توکن را از پنل فراز اس‌ام‌اس یا IPPanel بگیرید. خالی بگذارید تا مقدار فعلی حفظ شود.', 'em-core' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><label for="em_sms_line_number"><?php esc_html_e( 'شماره خط ارسال', 'em-core' ); ?></label></th>
+				<td>
+					<input name="em_sms_line_number" id="em_sms_line_number" type="text" class="regular-text" dir="ltr" value="<?php echo esc_attr( Helpers::option( 'sms_line_number', '' ) ); ?>" placeholder="+983000505" />
+					<p class="description"><?php esc_html_e( 'برای IPPanel معمولاً +983000505؛ برای فراز همان خط پنل (مثلاً 9000…).', 'em-core' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><label for="em_sms_pattern_code"><?php esc_html_e( 'کد پترن OTP', 'em-core' ); ?></label></th>
+				<td>
+					<input name="em_sms_pattern_code" id="em_sms_pattern_code" type="text" class="regular-text" dir="ltr" value="<?php echo esc_attr( Helpers::option( 'sms_pattern_code', '' ) ); ?>" />
+					<p class="description"><?php esc_html_e( 'کد پترن تأییدشده در پنل (مثلاً شامل متغیر code).', 'em-core' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th><label for="em_sms_pattern_var"><?php esc_html_e( 'نام متغیر پترن', 'em-core' ); ?></label></th>
+				<td>
+					<input name="em_sms_pattern_var" id="em_sms_pattern_var" type="text" class="regular-text" dir="ltr" value="<?php echo esc_attr( Helpers::option( 'sms_pattern_var', 'code' ) ); ?>" placeholder="code" />
+					<p class="description"><?php esc_html_e( 'نام متغیر داخل پترن که کد OTP در آن جایگذاری می‌شود (پیش‌فرض: code).', 'em-core' ); ?></p>
 				</td>
 			</tr>
 		</table>

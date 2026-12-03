@@ -193,6 +193,28 @@ function em_auth_deliver_otp( $channel, $value, $code ) {
 
 	// Phone / SMS.
 	$sms_enabled = (int) ( class_exists( 'EM\\Core\\Helpers' ) ? \EM\Core\Helpers::option( 'sms_enabled', 0 ) : 0 );
+
+	if ( ! $sms_enabled ) {
+		if ( defined( 'EM_OTP_DEBUG' ) && EM_OTP_DEBUG ) {
+			return true;
+		}
+		return new WP_Error(
+			'sms_disabled',
+			__( 'ورود با موبایل فعلاً فعال نیست. از ایمیل استفاده کنید یا پیامک را در تنظیمات مارکت فعال کنید.', 'elementor-market' )
+		);
+	}
+
+	if ( function_exists( 'em_sms_send_otp' ) ) {
+		$gateway = em_sms_send_otp( $value, $code );
+		if ( ! is_wp_error( $gateway ) ) {
+			return true;
+		}
+		if ( defined( 'EM_OTP_DEBUG' ) && EM_OTP_DEBUG ) {
+			return true;
+		}
+		return $gateway;
+	}
+
 	/**
 	 * Deliver SMS. Return true on success.
 	 *
@@ -209,13 +231,6 @@ function em_auth_deliver_otp( $channel, $value, $code ) {
 
 	if ( defined( 'EM_OTP_DEBUG' ) && EM_OTP_DEBUG ) {
 		return true;
-	}
-
-	if ( ! $sms_enabled ) {
-		return new WP_Error(
-			'sms_disabled',
-			__( 'ورود با موبایل فعلاً فعال نیست. از ایمیل استفاده کنید یا پیامک را در تنظیمات مارکت فعال کنید.', 'elementor-market' )
-		);
 	}
 
 	return new WP_Error(

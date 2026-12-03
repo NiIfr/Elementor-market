@@ -78,4 +78,8 @@ assert_true( is_wp_error( $bad ), 'reject garbage identifier' );
 $empty = em_auth_parse_identifier( '' );
 assert_true( is_wp_error( $empty ), 'reject empty' );
 
+require_once $root . '/inc/auth/sms-ippanel.php';
+assert_true( '+989123456789' === em_sms_to_e164( '0912-345-6789' ), 'e164 from local mobile' );
+assert_true( '' === em_sms_to_e164( 'bad' ), 'e164 rejects bad mobile' );
+
 exit( $fails > 0 ? 1 : 0 );
